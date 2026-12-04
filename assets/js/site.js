@@ -37,12 +37,24 @@
   // زر التحميل: اختيار ويندوز 64 بت (الأغلب) أو 32 بت (الأجهزة القديمة)
   const SETUP = /\/(Wazn|Mizan|Miyar)-Setup\.exe$/i;
   const URL32 = 'https://waznsy.com/dl/Wazn-Setup-32bit.exe';
+  const TR = document.documentElement.lang === 'tr';
   let dl = null;
   const pick = (url64) => {
     if (!dl) {
       dl = document.createElement('dialog');
       dl.className = 'dl-pick';
-      dl.innerHTML =
+      dl.innerHTML = TR
+        ? '<form method="dialog">' +
+          '<button class="dl-x" aria-label="Kapat">×</button>' +
+          '<h3>Sürümünüzü seçin</h3>' +
+          '<a class="dl-opt main" data-arch="64"><b>Windows 64 bit</b><small>Çoğu bilgisayar için. Emin değilseniz bunu seçin</small></a>' +
+          '<a class="dl-opt" data-arch="32" href="' + URL32 + '"><b>Windows 32 bit</b><small>Eski bilgisayarlar için (32 bit Windows 10)</small></a>' +
+          '<p class="dl-sep">veya telefonda</p>' +
+          '<a class="dl-opt" href="https://waznsy.com/dl/Wazn.apk"><b>Android</b><small>Tam Wazn uygulaması (Android 7 ve üstü)</small></a>' +
+          '<a class="dl-opt" href="https://waznsy.com/app/"><b>iPhone</b><small>Safari ile açın ve ana ekrana ekleyin</small></a>' +
+          '<p class="dl-how">Nasıl anlarım? <b>Ayarlar → Sistem → Hakkında</b> bölümünden "Sistem türü"ne bakın. 64 bit indirdiniz ve bu bilgisayarda çalışmıyor derse 32 bit indirin.</p>' +
+          '</form>'
+        :
         '<form method="dialog">' +
         '<button class="dl-x" aria-label="إغلاق">×</button>' +
         '<h3>اختار نسختك</h3>' +

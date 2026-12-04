@@ -20,7 +20,8 @@ def icon(name, cls=''):
     return f'<svg{c} aria-hidden="true"><use href="assets/img/icons.svg#{name}"/></svg>'
 
 
-NAV = [('index.html', 'الرئيسية'), ('sectors.html', 'المجالات'), ('index.html#features', 'المزايا'), ('index.html#pricing', 'الاشتراك'), ('index.html#videos', 'فيديوهات'), ('reviews.html', 'التقييمات'), ('agents.html', 'كن وكيلاً'), ('index.html#faq', 'أسئلة')]
+NAV = [('index.html', 'الرئيسية'), ('sectors.html', 'المجالات'), ('index.html#features', 'المزايا'), ('index.html#pricing', 'الاشتراك'), ('index.html#videos', 'فيديوهات'), ('reviews.html', 'التقييمات'), ('agents.html', 'كن وكيلاً'), ('index.html#faq', 'أسئلة'), ('tr/', 'Türkçe')]
+HREFLANG = f'\n<link rel="alternate" hreflang="ar" href="{SITE}" />\n<link rel="alternate" hreflang="tr" href="{SITE}tr/" />\n<link rel="alternate" hreflang="x-default" href="{SITE}" />'
 
 
 def clean(body):
@@ -36,7 +37,7 @@ def clean(body):
 
 def page(file, title, desc, body, active='', base='', head=''):
     body = clean(body)
-    links =''.join(f'<a href="{h}"{" class=on" if h == active else ""}>{t}</a>' for h, t in NAV)
+    links =''.join(f'<a href="{h}"{" class=on" if h == active else ""}{" lang=tr hreflang=tr" if h == "tr/" else ""}>{t}</a>' for h, t in NAV)
     return f'''<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -64,7 +65,7 @@ def page(file, title, desc, body, active='', base='', head=''):
 {'' if file in ('404.html', 'get.html') else '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />'}
 <link rel="canonical" href="{SITE}{file if file != 'index.html' else ''}" />{'<meta name="robots" content="noindex" />' if file == '404.html' else ''}{head}
 <link rel="preload" href="assets/fonts/cairo-arabic-900-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="assets/css/site.css?v=17" />
+<link rel="stylesheet" href="assets/css/site.css?v=18" />
 </head>
 <body>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -113,7 +114,7 @@ def page(file, title, desc, body, active='', base='', head=''):
   </div>
 </footer>
 <a class="wa-float" href="https://wa.me/{WA1}" rel="noopener" aria-label="راسلنا واتساب">{icon('message-circle')}</a>
-<script src="assets/js/site.js?v=6" defer></script>
+<script src="assets/js/site.js?v=7" defer></script>
 </body>
 </html>
 '''
@@ -131,7 +132,7 @@ def render(name):
     fill = lambda t: t.replace('{{VERSION}}', VERSION)
     out = page(name, fill(m['title']), fill(m['description']), body, m.get('active', ''), m.get('base', ''))
     if name == 'index.html':
-        out = out.replace('</head>', LD_JSON + faq_ld(body) + '\n</head>', 1)
+        out = out.replace('</head>', LD_JSON + faq_ld(body) + HREFLANG + '\n</head>', 1)
     open(os.path.join(ROOT, name), 'w', encoding='utf8').write(out)
     print('built', name)
 
@@ -170,7 +171,7 @@ def faq_ld(body):
 from sectors import SECTORS
 
 # الصفحات اللي بدنا غوغل يلاقيها (404 وget ما بتنفهرس)
-SITEMAP_PAGES = [('', '1.0', 'weekly'), ('sectors.html', '0.9', 'monthly')] + [(f"{x['slug']}.html", '0.8', 'monthly') for x in SECTORS] + [('agents.html', '0.8', 'monthly'), ('reviews.html', '0.7', 'weekly'), ('update.html', '0.6', 'weekly'), ('terms.html', '0.3', 'yearly'), ('privacy.html', '0.3', 'yearly')]
+SITEMAP_PAGES = [('', '1.0', 'weekly'), ('tr/', '0.9', 'weekly'), ('sectors.html', '0.9', 'monthly')] + [(f"{x['slug']}.html", '0.8', 'monthly') for x in SECTORS] + [('agents.html', '0.8', 'monthly'), ('reviews.html', '0.7', 'weekly'), ('update.html', '0.6', 'weekly'), ('terms.html', '0.3', 'yearly'), ('privacy.html', '0.3', 'yearly')]
 
 
 def esc(t):
@@ -271,7 +272,109 @@ def seo_files():
     print('built sitemap.xml, robots.txt')
 
 
+# النسخة التركية من الموقع (tr/index.html): نفس التصميم بس من اليسار لليمين
+SRC_TR = os.path.join(ROOT, 'tools', 'pages-tr')
+NAV_TR = [('tr/', 'Ana sayfa'), ('tr/#sectors', 'Sektörler'), ('tr/#features', 'Özellikler'), ('tr/#pricing', 'Abonelik'), ('tr/#faq', 'SSS'), ('index.html', 'العربية')]
+
+
+def page_tr(file, title, desc, body):
+    body = clean(body)
+    links = ''.join(f'<a href="{h}"{" lang=ar hreflang=ar" if h == "index.html" else ""}>{t}</a>' for h, t in NAV_TR)
+    url = SITE + file.replace('index.html', '')
+    return f'''<!doctype html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<base href="../" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content="{desc}" />
+<meta name="theme-color" content="#071a17" />
+<link rel="icon" type="image/png" href="assets/img/favicon.png" />
+<link rel="apple-touch-icon" href="assets/img/logo-256.png" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="tr_TR" />
+<meta property="og:title" content="{title}" />
+<meta property="og:description" content="{desc}" />
+<meta property="og:url" content="{url}" />
+<meta property="og:image" content="{SITE}assets/img/og.jpg" />
+<meta property="og:site_name" content="Wazn" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<link rel="canonical" href="{url}" />{HREFLANG}
+<link rel="stylesheet" href="assets/css/site.css?v=18" />
+</head>
+<body class="ltr">
+<a class="skip" href="tr/#main">İçeriğe geç</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="tr/"><img src="assets/img/logo-256.png" alt="" width="40" height="40" />Wazn</a>
+    <nav class="links" aria-label="Menü">{links}</nav>
+    <button class="menu-btn" aria-label="Menü" aria-expanded="false">☰</button>
+    <a class="btn primary sm" href="{DOWNLOAD}">{icon('download')}İndir</a>
+  </div>
+</header>
+<main id="main">
+{body}
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="tr/"><img src="assets/img/logo-256.png" alt="" width="40" height="40" />Wazn</a>
+        <p>Windows ve Android için internetsiz çalışan muhasebe ve dükkan yönetimi programı. Türkçe ve Arapça.</p>
+      </div>
+      <div>
+        <h4>Program</h4>
+        <a href="{DOWNLOAD}">Windows için indir</a>
+        <a href="{APK}">Android uygulaması</a>
+        <a href="tr/#sectors">Sektörler</a>
+        <a href="tr/#pricing">Abonelik</a>
+        <a href="tr/#faq">Sık sorulan sorular</a>
+      </div>
+      <div>
+        <h4>Şirket</h4>
+        <a href="privacy.html#en" lang="en">Privacy Policy</a>
+        <a href="index.html" lang="ar">العربية</a>
+      </div>
+      <div>
+        <h4>İletişim</h4>
+        <a href="https://wa.me/{WA1}" rel="noopener"><span class="ltr">{PH1}</span></a>
+        <a href="https://wa.me/{WA2}" rel="noopener"><span class="ltr">{PH2}</span></a>
+        <a href="mailto:{EMAIL}"><span class="ltr">{EMAIL}</span></a>
+      </div>
+    </div>
+    <div class="copy"><span>© <span data-year>2026</span> Wazn. Tüm hakları saklıdır.</span><span>Her şey yerli yerinde</span></div>
+  </div>
+</footer>
+<a class="wa-float" href="https://wa.me/{WA1}" rel="noopener" aria-label="WhatsApp">{icon('message-circle')}</a>
+<script src="assets/js/site.js?v=7" defer></script>
+</body>
+</html>
+'''
+
+
+def render_tr(name):
+    import re
+    raw = open(os.path.join(SRC_TR, name), encoding='utf8').read()
+    meta, body = raw.split('\n---\n', 1)
+    m = dict(line.split(': ', 1) for line in meta.strip().splitlines())
+    for k, v in {'DOWNLOAD': DOWNLOAD, 'APK': APK, 'WA1': WA1, 'WA2': WA2, 'PH1': PH1, 'PH2': PH2, 'EMAIL': EMAIL, 'VERSION': VERSION}.items():
+        body = body.replace('{{' + k + '}}', v)
+    body = re.sub(r'\{\{icon:([a-z0-9-]+)\}\}', lambda x: icon(x.group(1)), body)
+    out = page_tr('tr/' + name, m['title'], m['description'], body)
+    ld_tr = ld({'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Wazn', 'inLanguage': 'tr', 'applicationCategory': 'BusinessApplication',
+                'operatingSystem': 'Windows, Android, iOS', 'softwareVersion': VERSION, 'downloadUrl': DOWNLOAD, 'url': SITE + 'tr/'})
+    out = out.replace('</head>', ld_tr + faq_ld(body) + '\n</head>', 1)
+    os.makedirs(os.path.join(ROOT, 'tr'), exist_ok=True)
+    open(os.path.join(ROOT, 'tr', name), 'w', encoding='utf8').write(out)
+    print('built tr/' + name)
+
+
 if __name__ == '__main__':
+    for f in sorted(os.listdir(SRC_TR)):
+        if f.endswith('.html'):
+            render_tr(f)
     for f in sorted(os.listdir(SRC)):
         if f.endswith('.html'):
             render(f)
