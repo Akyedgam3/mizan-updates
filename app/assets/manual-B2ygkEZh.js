@@ -1,0 +1,1 @@
+const a={"· متبقٍ {0} يوم":"· {0} gün kaldı","متبقٍ {0} يوم":"{0} gün kaldı","مبيعاتي اليوم: {0} فاتورة":"Bugünkü satışlarım: {0} fatura",بالوزن:"Tartılı","كمّل بـ «{0}»":"«{0}» ile devam et",كمّل:"Devam et"};export{a as default};
