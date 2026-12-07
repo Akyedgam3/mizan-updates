@@ -53,6 +53,9 @@
   }
 
   // ───────── المتجر ─────────
+  // موقّف حالياً بطلب صاحب المشروع (الأسعار والشراء انشالوا من الرئيسية). للتشغيل: true + رجّع قسم #pricing تبع المتجر
+  const SHOP_ON = false;
+  if (!SHOP_ON) return;
   const shop = $('[data-shop]') || document.createElement('div');
   const PLANS = ['monthly', 'quarterly', 'semiannual', 'annual', 'lifetime'];
   const PLAN = {
