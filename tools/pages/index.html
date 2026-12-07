@@ -232,23 +232,30 @@ active: index.html
 <section id="pricing" class="soft">
   <div class="wrap">
     <div class="head center">
-      <h2>اشتراكات مرنة على قد شغلك</h2>
-      <p>نفس البرنامج الكامل بكل الاشتراكات، الفرق بس بالمدة. راسلنا ومنقلك السعر والعروض.</p>
+      <h2>اشتري وفعّل فوراً</h2>
+      <p>نفس البرنامج الكامل بكل الاشتراكات، الفرق بس بالمدة. ادفع بـ PayPal أو بطاقتك، وبيوصلك كود التفعيل عالشاشة بنفس اللحظة.</p>
     </div>
-    <div class="price-box">
-      <div class="durations"><span>شهري</span><span>3 أشهر</span><span>6 أشهر</span><span class="pop">سنوي</span><span>شراء دائم</span></div>
-      <ul class="checks two">
-        <li>{{icon:circle-check-big}}كل المجالات والمزايا</li>
-        <li>{{icon:circle-check-big}}كل رخصة على جهازين لنفس الشركة</li>
-        <li>{{icon:circle-check-big}}تطبيق أندرويد</li>
-        <li>{{icon:circle-check-big}}التحديثات طول مدة الاشتراك</li>
-        <li>{{icon:circle-check-big}}دعم فني عالواتساب</li>
-        <li>{{icon:circle-check-big}}نسخة تجريبية قبل ما تدفع</li>
-      </ul>
-      <div class="cta center">
-        <a class="btn primary lg" href="https://wa.me/{{WA1}}?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A8%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%A3%D9%84%20%D8%B9%D9%86%20%D8%B3%D8%B9%D8%B1%20%D9%88%D8%B2%D9%86" rel="noopener">{{icon:message-circle}}اسأل عن السعر</a>
-        <a class="btn ghost lg" href="https://wa.me/{{WA2}}" rel="noopener">{{icon:message-circle}}<span class="ltr">{{PH2}}</span></a>
+    <div class="shop" data-shop>
+      <div class="shop-tabs" role="tablist">
+        <button type="button" class="on" data-product="pc">{{icon:monitor}}الكمبيوتر</button>
+        <button type="button" data-product="mobile">{{icon:smartphone}}الجوال لحالو</button>
+        <button type="button" data-product="cloud">{{icon:cloud}}الاتصال عن بعد</button>
       </div>
+      <p class="shop-desc" data-desc="pc">رخصة وزن على جهازين لنفس الشركة (كمبيوتر وجوال، أو كمبيوترين).</p>
+      <p class="shop-desc" data-desc="mobile" hidden>رخصة لتطبيق وزن على جوال أندرويد أو آيفون بس، بسعر أوفر.</p>
+      <p class="shop-desc" data-desc="cloud" hidden>شغّل جوالك من البيت على بيانات المحل عبر الإنترنت. خدمة إضافية فوق رخصة الكمبيوتر.</p>
+      <div class="plans" data-plans></div>
+    </div>
+    <ul class="checks two">
+      <li>{{icon:circle-check-big}}كل المجالات والمزايا</li>
+      <li>{{icon:circle-check-big}}كل رخصة كمبيوتر على جهازين لنفس الشركة</li>
+      <li>{{icon:circle-check-big}}كود التفعيل بيوصلك فوراً بعد الدفع</li>
+      <li>{{icon:circle-check-big}}التحديثات طول مدة الاشتراك</li>
+      <li>{{icon:circle-check-big}}دعم فني عالواتساب</li>
+      <li>{{icon:circle-check-big}}جرّب 7 أيام ببلاش قبل ما تدفع</li>
+    </ul>
+    <div class="cta center">
+      <a class="btn ghost lg" href="https://wa.me/{{WA1}}?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A8%D8%AF%D9%8A%20%D8%A7%D8%B4%D8%AA%D8%B1%D9%8A%20%D9%88%D8%B2%D9%86" rel="noopener">{{icon:message-circle}}بدك تدفع بطريقة تانية؟ راسلنا</a>
     </div>
   </div>
 </section>

@@ -104,23 +104,30 @@ description: Wazn; bilgisayar ve telefon için Türkçe muhasebe ve dükkan yön
 <section id="pricing">
   <div class="wrap">
     <div class="head center">
-      <h2>İşinize uygun esnek abonelikler</h2>
-      <p>Tüm aboneliklerde aynı tam program, fark sadece sürede. Fiyat ve kampanyalar için bize yazın.</p>
+      <h2>Satın alın, hemen etkinleştirin</h2>
+      <p>Tüm aboneliklerde aynı tam program, fark sadece sürede. PayPal veya kartınızla ödeyin, etkinleştirme kodu anında ekranınızda.</p>
     </div>
-    <div class="price-box">
-      <div class="durations"><span>Aylık</span><span>3 ay</span><span>6 ay</span><span class="pop">Yıllık</span><span>Ömür boyu</span></div>
-      <ul class="checks two">
-        <li>{{icon:circle-check-big}}Tüm iş türleri ve özellikler</li>
-        <li>{{icon:circle-check-big}}Her lisans aynı şirket için iki cihazda</li>
-        <li>{{icon:circle-check-big}}Android uygulaması</li>
-        <li>{{icon:circle-check-big}}Abonelik boyunca güncellemeler</li>
-        <li>{{icon:circle-check-big}}WhatsApp'tan teknik destek</li>
-        <li>{{icon:circle-check-big}}Ödemeden önce 7 gün ücretsiz deneme</li>
-      </ul>
-      <div class="cta center">
-        <a class="btn primary lg" href="https://wa.me/{{WA1}}?text=Merhaba%2C%20Wazn%20fiyatlar%C4%B1n%C4%B1%20%C3%B6%C4%9Frenmek%20istiyorum." rel="noopener">{{icon:message-circle}}Fiyat sorun</a>
-        <a class="btn ghost lg" href="mailto:{{EMAIL}}">{{icon:message-circle}}<span class="ltr">{{EMAIL}}</span></a>
+    <div class="shop" data-shop>
+      <div class="shop-tabs" role="tablist">
+        <button type="button" class="on" data-product="pc">{{icon:monitor}}Bilgisayar</button>
+        <button type="button" data-product="mobile">{{icon:smartphone}}Sadece telefon</button>
+        <button type="button" data-product="cloud">{{icon:cloud}}Uzaktan bağlantı</button>
       </div>
+      <p class="shop-desc" data-desc="pc">Aynı şirket için iki cihazda Wazn lisansı (bilgisayar ve telefon ya da iki bilgisayar).</p>
+      <p class="shop-desc" data-desc="mobile" hidden>Yalnızca Android veya iPhone'da Wazn uygulaması için daha uygun lisans.</p>
+      <p class="shop-desc" data-desc="cloud" hidden>Evden telefonunuzla dükkân verilerine internet üzerinden erişin. Bilgisayar lisansına ek hizmet.</p>
+      <div class="plans" data-plans></div>
+    </div>
+    <ul class="checks two">
+      <li>{{icon:circle-check-big}}Tüm iş türleri ve özellikler</li>
+      <li>{{icon:circle-check-big}}Her bilgisayar lisansı aynı şirket için iki cihazda</li>
+      <li>{{icon:circle-check-big}}Ödemeden hemen sonra etkinleştirme kodu</li>
+      <li>{{icon:circle-check-big}}Abonelik boyunca güncellemeler</li>
+      <li>{{icon:circle-check-big}}WhatsApp'tan teknik destek</li>
+      <li>{{icon:circle-check-big}}Ödemeden önce 7 gün ücretsiz deneme</li>
+    </ul>
+    <div class="cta center">
+      <a class="btn ghost lg" href="https://wa.me/{{WA1}}?text=Merhaba%2C%20Wazn%20sat%C4%B1n%20almak%20istiyorum." rel="noopener">{{icon:message-circle}}Başka ödeme yöntemi mi? Yazın</a>
     </div>
   </div>
 </section>
