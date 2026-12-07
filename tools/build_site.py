@@ -115,7 +115,7 @@ def page(file, title, desc, body, active='', base='', head=''):
 </footer>
 <a class="wa-float" href="https://wa.me/{WA1}" rel="noopener" aria-label="راسلنا واتساب">{icon('message-circle')}</a>
 <script src="assets/js/site.js?v=7" defer></script>
-<script src="assets/js/shop.js?v=1" defer></script>
+<script src="assets/js/shop.js?v=2" defer></script>
 </body>
 </html>
 '''
@@ -350,7 +350,7 @@ def page_tr(file, title, desc, body):
 </footer>
 <a class="wa-float" href="https://wa.me/{WA1}" rel="noopener" aria-label="WhatsApp">{icon('message-circle')}</a>
 <script src="assets/js/site.js?v=7" defer></script>
-<script src="assets/js/shop.js?v=1" defer></script>
+<script src="assets/js/shop.js?v=2" defer></script>
 </body>
 </html>
 '''

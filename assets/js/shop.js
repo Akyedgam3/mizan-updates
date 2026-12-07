@@ -234,7 +234,7 @@
       '</form>' +
       '<p class="cart-err" role="alert" hidden></p>' +
       '<div class="pay-box" data-pay></div>' +
-      `<p class="cart-note">${T('بعد الدفع بيطلعلك كود التفعيل هون فوراً، وبتلاقيه كمان بـ «طلباتي». الدفع آمن عن طريق PayPal (حساب PayPal أو بطاقة).', 'Ödemeden sonra etkinleştirme kodunuz burada hemen görünür, «Siparişlerim»de de bulunur. Ödeme PayPal üzerinden güvenlidir (PayPal hesabı veya kart).')}</p>` +
+      `<p class="cart-note">${T('بعد الدفع بيطلعلك كود التفعيل هون فوراً، وبتلاقيه كمان بـ «طلباتي». بتقدر تدفع بفيزا أو ماستركارد بدون حساب PayPal، والدفع آمن عن طريق PayPal.', 'Ödemeden sonra etkinleştirme kodunuz burada hemen görünür, «Siparişlerim»de de bulunur. PayPal hesabı olmadan Visa veya Mastercard ile ödeyebilirsiniz; ödeme PayPal üzerinden güvenlidir.')}</p>` +
       (orders.length ? `<button type="button" class="link" data-orders>${T('طلباتي السابقة', 'Önceki siparişlerim')} (${orders.length})</button>` : '') +
       '</div>';
     renderPay(bad);
@@ -290,7 +290,9 @@
       box.innerHTML = `<p class="cart-note">${T('الدفع الإلكتروني رح يشتغل قريباً. هلق ابعتلنا الطلب عالواتساب ومنفعّلك فوراً.', 'Online ödeme yakında. Şimdilik siparişi WhatsApp ile gönderin, hemen etkinleştirelim.')}</p>${wa}`;
       return;
     }
-    box.innerHTML = `<div class="pp" data-pp></div>${cfg.mode === 'sandbox' ? '<p class="cart-note">(Sandbox)</p>' : ''}`;
+    box.innerHTML =
+      `<p class="pay-h">${T('ادفع ببطاقتك', 'Kartınızla ödeyin')} <span class="paycards"><i class="visa">VISA</i><i class="mc"><b></b><b></b></i></span></p><div class="pp" data-card></div>` +
+      `<p class="pay-or">${T('أو بحساب PayPal', 'veya PayPal hesabıyla')}</p><div class="pp" data-pp></div>${cfg.mode === 'sandbox' ? '<p class="cart-note">(Sandbox)</p>' : ''}`;
     let paypal;
     try {
       paypal = await loadSdk(cfg.clientId);
@@ -301,9 +303,7 @@
     const pp = $('[data-pp]', dlg);
     if (!pp || !paypal) return;
     let token = '';
-    paypal
-      .Buttons({
-        style: { layout: 'vertical', shape: 'rect', label: 'pay', height: 45 },
+    const opts = {
         onClick: (_d, actions) => {
           showErr('');
           try {
@@ -342,9 +342,17 @@
           }
         },
         onError: () => showErr(T('صار خطأ بالدفع. ما انسحب منك شي، جرّب كمان مرة.', 'Ödeme hatası. Ücret alınmadı, tekrar deneyin.')),
-      })
-      .render(pp)
-      .catch(() => {});
+    };
+    // فيزا وماستركارد بدون حساب PayPal (زر البطاقة)، وتحته زر PayPal
+    const F = paypal.FUNDING || {};
+    const card = F.CARD && paypal.Buttons({ ...opts, fundingSource: F.CARD, style: { layout: 'vertical', shape: 'rect', color: 'black', height: 48 } });
+    if (card && (!card.isEligible || card.isEligible())) card.render($('[data-card]', dlg)).catch(() => {});
+    else {
+      $('.pay-h', dlg)?.remove();
+      $('.pay-or', dlg)?.remove();
+    }
+    const btn = paypal.Buttons({ ...opts, ...(F.PAYPAL ? { fundingSource: F.PAYPAL } : {}), style: { layout: 'vertical', shape: 'rect', label: 'pay', height: 45 } });
+    btn.render(pp).catch(() => {});
     void token;
   };
 

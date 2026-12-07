@@ -437,3 +437,13 @@ dialog.cart::backdrop { background: rgba(10, 43, 37, 0.55); }
   .plan .price { font-size: 26px; }
   .plan.pop { grid-column: 1 / -1; }
 }
+.pay-h { margin: 4px 0 0; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pay-or { margin: 2px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+.paycards { display: inline-flex; gap: 6px; direction: ltr; }
+.paycards i { display: inline-flex; align-items: center; justify-content: center; height: 26px; min-width: 42px; border-radius: 5px; border: 1px solid var(--line); background: #fff; font-style: normal; }
+.paycards .visa { color: #1a1f71; font: italic 900 14px/1 Arial, sans-serif; letter-spacing: 0.5px; }
+.paycards .mc b { width: 15px; height: 15px; border-radius: 50%; background: #eb001b; }
+.paycards .mc b + b { background: #f79e1b; margin-inline-start: -6px; mix-blend-mode: multiply; }
+.pay-badges { display: flex; justify-content: center; gap: 8px; margin: -6px 0 18px; }
+.paycards .pp-b { color: #003087; font: italic 900 13px/1 Arial, sans-serif; padding: 0 6px; } .pay-badges { margin: 16px 0 0; }
+dialog.cart { max-width: 100vw; }
