@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>دفع تجريبي — وزن</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="assets/img/favicon.png" />
+<style>
+@font-face { font-family: Cairo; font-weight: 700; src: url(assets/fonts/cairo-arabic-700-normal.woff2); unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Cairo; font-weight: 700; src: url(assets/fonts/cairo-latin-700-normal.woff2); unicode-range: U+0000-00FF; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; font-family: Cairo, system-ui, sans-serif; color: #10231e; background: #eef5f2; }
+.box { width: 100%; max-width: 460px; background: #fff; border-radius: 22px; padding: 26px 22px; box-shadow: 0 14px 40px rgba(10, 74, 62, 0.15); }
+.logo { width: 64px; height: 64px; border-radius: 18px; display: block; margin: 0 auto 8px; }
+h1 { margin: 0 0 6px; font-size: 24px; text-align: center; }
+p { line-height: 1.9; margin: 8px 0; }
+.muted { color: #5d6f69; font-size: 14px; }
+label { display: block; font-weight: 700; margin: 12px 0 4px; }
+input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid #c9d8d3; font: inherit; background: #fff; }
+button { width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 14px; font: inherit; font-weight: 900; font-size: 17px; color: #fff; background: linear-gradient(135deg, #14957c, #0f6e5c); cursor: pointer; }
+button:disabled { opacity: 0.6; }
+.tagtest { display: inline-block; background: #e7b75a; color: #052a22; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 2px 10px; }
+.code { font-family: ui-monospace, monospace; direction: ltr; text-align: center; font-size: 20px; font-weight: 700; background: #eef5f2; border-radius: 12px; padding: 10px; margin: 8px 0; letter-spacing: 1px; }
+.ok { color: #0f6e5c; font-weight: 900; } .bad { color: #b3261e; font-weight: 900; }
+</style>
+</head>
+<body>
+<main class="box">
+<img class="logo" src="assets/img/logo-256.png" alt="وزن" />
+<h1>دفع ببطاقة محلية <span class="tagtest">تجريبي</span></h1>
+<p class="muted" style="text-align:center">صفحة تجربة لبوابة بيميرا. بوضع التجربة الدفع افتراضي، ولا يتم إصدار أكواد حقيقية.</p>
+<form id="f">
+<label>المنتج<select id="product"><option value="pc">وزن للكمبيوتر</option><option value="mobile">وزن للجوال</option></select></label>
+<label>المدة<select id="plan"><option value="monthly">شهر</option><option value="quarterly">3 أشهر</option><option value="semiannual">6 أشهر</option><option value="annual">سنة</option><option value="lifetime">دائم</option></select></label>
+<label>الاسم<input id="name" required minlength="2" autocomplete="name" /></label>
+<label>رقم واتساب<input id="phone" required inputmode="tel" dir="ltr" autocomplete="tel" /></label>
+<button id="go">متابعة للدفع</button>
+<p id="msg" class="bad"></p>
+</form>
+</main>
+<script>
+(() => {
+  const PANEL = window.WAZN_PANEL || 'https://wazn-panel.wazn.workers.dev';
+  const $ = (id) => document.getElementById(id);
+  $('f').onsubmit = async (e) => {
+    e.preventDefault();
+    $('go').disabled = true;
+    $('msg').textContent = '';
+    try {
+      const r = await fetch(PANEL + '/api/shop/paymera/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: [{ product: $('product').value, plan: $('plan').value, qty: 1 }], buyer: { name: $('name').value, phone: $('phone').value }, returnBase: location.origin + '/pay-return.html' }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.url) throw new Error(d.error || 'ما قدرنا نبدأ الدفع');
+      location.href = d.url;
+    } catch (err) {
+      $('msg').textContent = err.message;
+      $('go').disabled = false;
+    }
+  };
+})();
+</script>
+</body>
+</html>

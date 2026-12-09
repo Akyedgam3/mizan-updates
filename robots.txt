@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /release/
 Disallow: /get.html
+Disallow: /pay-test.html
+Disallow: /pay-return.html
 Disallow: /dl/
 Disallow: /app/
 

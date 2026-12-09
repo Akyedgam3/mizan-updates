@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>نتيجة الدفع — وزن</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="assets/img/favicon.png" />
+<style>
+@font-face { font-family: Cairo; font-weight: 700; src: url(assets/fonts/cairo-arabic-700-normal.woff2); unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Cairo; font-weight: 700; src: url(assets/fonts/cairo-latin-700-normal.woff2); unicode-range: U+0000-00FF; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; font-family: Cairo, system-ui, sans-serif; color: #10231e; background: #eef5f2; }
+.box { width: 100%; max-width: 460px; background: #fff; border-radius: 22px; padding: 26px 22px; box-shadow: 0 14px 40px rgba(10, 74, 62, 0.15); }
+.logo { width: 64px; height: 64px; border-radius: 18px; display: block; margin: 0 auto 8px; }
+h1 { margin: 0 0 6px; font-size: 24px; text-align: center; }
+p { line-height: 1.9; margin: 8px 0; }
+.muted { color: #5d6f69; font-size: 14px; }
+label { display: block; font-weight: 700; margin: 12px 0 4px; }
+input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid #c9d8d3; font: inherit; background: #fff; }
+button { width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 14px; font: inherit; font-weight: 900; font-size: 17px; color: #fff; background: linear-gradient(135deg, #14957c, #0f6e5c); cursor: pointer; }
+button:disabled { opacity: 0.6; }
+.tagtest { display: inline-block; background: #e7b75a; color: #052a22; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 2px 10px; }
+.code { font-family: ui-monospace, monospace; direction: ltr; text-align: center; font-size: 20px; font-weight: 700; background: #eef5f2; border-radius: 12px; padding: 10px; margin: 8px 0; letter-spacing: 1px; }
+.ok { color: #0f6e5c; font-weight: 900; } .bad { color: #b3261e; font-weight: 900; }
+</style>
+</head>
+<body>
+<main class="box">
+<img class="logo" src="assets/img/logo-256.png" alt="وزن" />
+<h1>نتيجة الدفع</h1>
+<div id="out"><p class="muted" style="text-align:center">عم نتأكد من الدفعة…</p></div>
+</main>
+<script>
+(() => {
+  const PANEL = window.WAZN_PANEL || 'https://wazn-panel.wazn.workers.dev';
+  const q = new URLSearchParams(location.search);
+  const out = document.getElementById('out');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let tries = 0;
+  async function check() {
+    try {
+      const r = await fetch(PANEL + '/api/shop/paymera/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: q.get('o'), token: q.get('t') }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'خطأ');
+      if (d.pending && ++tries < 20) return setTimeout(check, 3000);
+      if (d.pending) return (out.innerHTML = '<p>الدفعة لسا قيد المعالجة. إذا انسحب المبلغ منك، تواصل معنا عالواتساب وبنرسل الأكواد.</p>');
+      if (d.status === 'paid') {
+        const codes = (d.result && d.result.codes) || [];
+        out.innerHTML = '<p class="ok">✓ تم الدفع بنجاح</p>' + (d.test ? '<p class="muted">(تجربة: لا يتم إصدار أكواد حقيقية)</p>' : '') +
+          codes.map((c) => '<div class="code">' + esc(c.code) + '</div>').join('') +
+          (codes.length ? '<p class="muted">احتفظ بالأكواد، وأدخلها في وزن للتفعيل. بإمكانك فتح هذه الصفحة لاحقاً لرؤيتها.</p>' : '');
+      } else {
+        out.innerHTML = '<p class="bad">' + esc(d.error || 'الدفع ما كمل') + '</p><p class="muted">إذا انسحب المبلغ منك تواصل معنا عالواتساب.</p>';
+      }
+    } catch (e) {
+      out.innerHTML = '<p class="bad">' + esc(e.message) + '</p>';
+    }
+  }
+  if (!q.get('o') || !q.get('t')) out.innerHTML = '<p class="bad">رابط غير صحيح</p>'; else check();
+})();
+</script>
+</body>
+</html>
