@@ -21,7 +21,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#upload/}"
-          FILES=$(ls release/*.exe release/*.apk 2>/dev/null || true)
+          FILES=$(ls release/*.exe release/*.apk release/*.tar.gz 2>/dev/null || true)
           [ -n "$FILES" ] || { echo "ما في ملفات بـ release/"; exit 1; }
           echo "$FILES"
           NOTES="release/NOTES.md"
