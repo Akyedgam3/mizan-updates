@@ -1,0 +1,106 @@
+title: ربط الموقع (API) — شرح لمبرمج الموقع — وزن
+description: كيف يقرأ موقعك أو متجرك الإلكتروني المواد والأسعار والمتوفر من برنامج وزن، وكيف يرسل طلبات الزبائن لتصل إلى البرنامج كمسودات فواتير.
+---
+<div class="dark">
+  <div class="blob a"></div><div class="grid-bg"></div>
+  <div class="page-hero"><div class="wrap reveal"><span class="kicker"><i></i>للمبرمجين</span><h1>ربط الموقع (API)</h1><p>موقع المحل يقرأ المواد والأسعار من وزن، وطلبات الزبائن تصل للبرنامج كمسودات فواتير.</p></div></div>
+  <div style="height:40px"></div>
+</div>
+
+<div class="wrap" style="padding-bottom:90px">
+  <article class="doc reveal" dir="rtl">
+    <p class="note">ربط الموقع خدمة إضافية تُفعَّل للمحل من فريق وزن. بعد التفعيل يفتح صاحب المحل: الإعدادات ← ربط الموقع (API) ← «تشغيل ربط الموقع»، فيظهر له <b>عنوان الـAPI</b> و<b>مفتاح الموقع</b> ليعطيهما لك.</p>
+
+    <h2 id="how">كيف يعمل</h2>
+    <ul>
+      <li>البرنامج على جهاز المحل يرفع قائمة المواد (الاسم، الرمز، الباركود، التصنيف، السعر، المتوفر) كل دقيقة عند أي تغيير.</li>
+      <li>موقعك يقرأ هذه القائمة من الـAPI، ويرسل طلبات الزبائن إليه.</li>
+      <li>البرنامج يسحب الطلبات الجديدة كل دقيقة ويحفظها كمسودات فواتير مبيع، وصاحب المحل يراجعها ويعتمدها.</li>
+      <li>الأسعار والمتوفر تُقرأ من آخر نسخة رفعها البرنامج، فإذا كان البرنامج مطفأً يبقى الموقع شغالاً بآخر بيانات، والطلبات تنتظر حتى يُفتح.</li>
+    </ul>
+
+    <h2 id="auth">المفتاح</h2>
+    <p>كل الطلبات تحتاج مفتاح الموقع (يبدأ بـ <code>wzs_</code>) بإحدى الطرق:</p>
+    <pre dir="ltr">Authorization: Bearer wzs_xxxxxxxx
+X-Api-Key: wzs_xxxxxxxx
+?key=wzs_xxxxxxxx</pre>
+    <p>الأفضل استدعاء الـAPI من خادم موقعك (PHP، Node، WordPress…) وعدم وضع المفتاح في كود المتصفح. إذا انكشف المفتاح يكبس صاحب المحل «مفتاح جديد» فيتوقف القديم فوراً. الـAPI يدعم CORS لكل المواقع.</p>
+    <p>العنوان الأساسي (يظهر في البرنامج):</p>
+    <pre dir="ltr">https://wazn-panel.wazn.workers.dev/api/v1</pre>
+
+    <h2 id="read">قراءة المواد</h2>
+    <pre dir="ltr">GET /api/v1/shop
+→ { "name": "متجر ...", "currency": "SYP", "products": 412, "updatedAt": "2026-12-19T10:00:00.000Z" }
+
+GET /api/v1/categories
+→ { "categories": [ { "name": "ألبان", "products": 23 } ] }
+
+GET /api/v1/products?q=حليب&amp;category=ألبان&amp;in_stock=1&amp;page=1&amp;limit=50
+→ { "page": 1, "limit": 50, "total": 3, "products": [ PRODUCT, ... ] }
+
+GET /api/v1/products/{id | code | barcode}
+→ PRODUCT</pre>
+    <p>شكل المادة (PRODUCT):</p>
+    <pre dir="ltr">{
+  "id": "a1b2...",          // معرّف ثابت
+  "code": "MILK",           // رمز المادة
+  "name": "حليب كامل الدسم",
+  "category": "ألبان",
+  "barcode": "6210000000017",
+  "unit": "قطعة",
+  "price": 1500,             // السعر بالوحدة الأساسية
+  "currency": "SYP",
+  "units": [ { "name": "كرتونة", "factor": 12, "price": 17000 } ],
+  "qty": 58,                 // يظهر فقط إذا اختار صاحب المحل «إظهار الكمية»
+  "inStock": true
+}</pre>
+    <p><code>limit</code> حتى 200. المواد المخفية و«مش للبيع» والتي بلا سعر لا تظهر.</p>
+
+    <h2 id="order">إرسال طلب</h2>
+    <pre dir="ltr">POST /api/v1/orders
+Content-Type: application/json
+
+{
+  "customer": { "name": "أحمد", "phone": "0999123456", "address": "حمص - الإنشاءات", "email": "a@example.com" },
+  "items": [
+    { "code": "MILK", "qty": 2 },
+    { "barcode": "6210000000017", "qty": 1, "unit": "كرتونة" },
+    { "id": "a1b2...", "qty": 0.5 }
+  ],
+  "notes": "التوصيل المسا",
+  "ref": "WC-1045"
+}
+
+→ 201 { "id": "LBKKFMUH", "status": "new", "createdAt": "...", "ref": "WC-1045",
+        "lines": [ ... ], "totals": { "SYP": 19500 } }</pre>
+    <ul>
+      <li><code>customer.name</code> و<code>customer.phone</code> إجباريان، والباقي اختياري.</li>
+      <li>كل مادة تُحدَّد بـ <code>id</code> أو <code>code</code> أو <code>barcode</code>، و<code>unit</code> اختياري (اسم وحدة من <code>units</code>).</li>
+      <li>الأسعار تُحسب من بيانات المحل، وأي سعر ترسله يُهمَل.</li>
+      <li><code>ref</code> رقم الطلب عندك (اختياري) ليظهر في الفاتورة.</li>
+    </ul>
+
+    <h2 id="status">حالة الطلب</h2>
+    <pre dir="ltr">GET /api/v1/orders/{id}
+→ { "id": "LBKKFMUH", "status": "received", "receivedAt": "...", ... }</pre>
+    <p><code>new</code> = لم يصل للبرنامج بعد، <code>received</code> = وصل وصار مسودة فاتورة عند المحل.</p>
+
+    <h2 id="errors">الأخطاء</h2>
+    <pre dir="ltr">{ "error": "unknown_product", "message": "...", "product": "MILK" }</pre>
+    <ul>
+      <li><code>401 unauthorized</code>: المفتاح غلط أو قديم.</li>
+      <li><code>403 inactive</code>: الخدمة غير مفعّلة لهذا المحل.</li>
+      <li><code>400 bad_request</code>: بيانات ناقصة (مثلاً الاسم أو الهاتف).</li>
+      <li><code>422 unknown_product / bad_qty / bad_unit</code>: مادة أو كمية أو وحدة غير صالحة.</li>
+      <li><code>429 too_many_requests</code>: طلبات كثيرة، انتظر دقيقة (حتى 1200 طلب بالدقيقة، و30 طلب شراء بالدقيقة من نفس العنوان).</li>
+    </ul>
+
+    <h2 id="example">مثال PHP</h2>
+    <pre dir="ltr">$key = 'wzs_xxxxxxxx';
+$ctx = stream_context_create(['http' => ['header' => "Authorization: Bearer $key"]]);
+$data = json_decode(file_get_contents('https://wazn-panel.wazn.workers.dev/api/v1/products?limit=200', false, $ctx), true);
+foreach ($data['products'] as $p) echo $p['name'], ' — ', $p['price'], ' ', $p['currency'], "\n";</pre>
+
+    <p class="note">لأي استفسار تقني تواصل معنا: <a href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>
+  </article>
+</div>
