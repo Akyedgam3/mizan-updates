@@ -37,6 +37,8 @@
   // زر التحميل: اختيار ويندوز 64 بت (الأغلب) أو 32 بت (الأجهزة القديمة)
   const SETUP = /\/(Wazn|Mizan|Miyar)-Setup\.exe$/i;
   const URL32 = 'https://waznsy.com/dl/Wazn-Setup-32bit.exe';
+  const URLW7 = 'https://waznsy.com/dl/Wazn-Setup-Win7.exe';
+  const URLW7_32 = 'https://waznsy.com/dl/Wazn-Setup-Win7-32bit.exe';
   const TR = document.documentElement.lang === 'tr';
   let dl = null;
   const pick = (url64) => {
@@ -49,6 +51,7 @@
           '<h3>Sürümünüzü seçin</h3>' +
           '<a class="dl-opt main" data-arch="64"><b>Windows 64 bit</b><small>Çoğu bilgisayar için. Emin değilseniz bunu seçin</small></a>' +
           '<a class="dl-opt" data-arch="32" href="' + URL32 + '"><b>Windows 32 bit</b><small>Eski bilgisayarlar için (32 bit Windows 10)</small></a>' +
+          '<a class="dl-opt" data-arch="w7" href="' + URLW7 + '"><b>Windows 7 / 8 / 8.1</b><small>64 bit · <span data-w7-32>32 bit için <u>buraya</u> tıklayın</span></small></a>' +
           '<p class="dl-sep">veya telefonda</p>' +
           '<a class="dl-opt" href="https://waznsy.com/dl/Wazn.apk"><b>Android</b><small>Tam Wazn uygulaması (Android 7 ve üstü)</small></a>' +
           '<a class="dl-opt" href="https://waznsy.com/app/"><b>iPhone</b><small>Safari ile açın ve ana ekrana ekleyin</small></a>' +
@@ -60,6 +63,7 @@
         '<h3>اختار نسختك</h3>' +
         '<a class="dl-opt main" data-arch="64"><b>ويندوز 64 بت</b><small>لأغلب الأجهزة. إذا مو متأكد اختار هي</small></a>' +
         '<a class="dl-opt" data-arch="32" href="' + URL32 + '"><b>ويندوز 32 بت</b><small>للأجهزة القديمة (ويندوز 10 بنظام 32 بت)</small></a>' +
+        '<a class="dl-opt" data-arch="w7" href="' + URLW7 + '"><b>ويندوز 7 / 8 / 8.1</b><small>64 بت · <span data-w7-32>لنسخة 32 بت <u>اكبس هون</u></span></small></a>' +
         '<p class="dl-sep">أو على الجوال</p>' +
         '<a class="dl-opt" href="https://waznsy.com/dl/Wazn.apk"><b>أندرويد</b><small>تطبيق وزن الكامل (أندرويد 7 وأحدث)</small></a>' +
         '<a class="dl-opt" href="https://waznsy.com/app/"><b>آيفون</b><small>افتحه بسفاري وضيفه عالشاشة الرئيسية</small></a>' +
@@ -70,6 +74,13 @@
         if (e.target === dl) dl.close();
       });
       $$('.dl-opt', dl).forEach((a) => a.addEventListener('click', () => setTimeout(() => dl.close(), 300)));
+      // ويندوز 7/8 بنظام 32 بت: رابط تاني جوّا نفس الخيار
+      $('[data-w7-32]', dl).addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        location.href = URLW7_32;
+        setTimeout(() => dl.close(), 300);
+      });
     }
     $('.dl-opt.main', dl).href = url64;
     dl.showModal();
