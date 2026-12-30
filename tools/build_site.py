@@ -20,7 +20,7 @@ def icon(name, cls=''):
     return f'<svg{c} aria-hidden="true"><use href="assets/img/icons.svg#{name}"/></svg>'
 
 
-NAV = [('index.html', 'الرئيسية'), ('sectors.html', 'المجالات'), ('index.html#features', 'المزايا'), ('index.html#pricing', 'الاشتراك'), ('index.html#videos', 'فيديوهات'), ('reviews.html', 'التقييمات'), ('agents.html', 'كن وكيلاً'), ('index.html#faq', 'أسئلة'), ('tr/', 'Türkçe')]
+NAV = [('index.html', 'الرئيسية'), ('sectors.html', 'المجالات'), ('index.html#features', 'المزايا'), ('index.html#pricing', 'الاشتراك'), ('index.html#videos', 'فيديوهات'), ('reviews.html', 'التقييمات'), ('academy.html', 'دورات وزن'), ('agents.html', 'كن وكيلاً'), ('index.html#faq', 'أسئلة'), ('tr/', 'Türkçe')]
 HREFLANG = f'\n<link rel="alternate" hreflang="ar" href="{SITE}" />\n<link rel="alternate" hreflang="tr" href="{SITE}tr/" />\n<link rel="alternate" hreflang="x-default" href="{SITE}" />'
 
 
@@ -98,6 +98,7 @@ def page(file, title, desc, body, active='', base='', head=''):
       </div>
       <div>
         <h4>الشركة</h4>
+        <a href="academy.html">دورات وزن والشهادات</a>
         <a href="agents.html">كن وكيلاً لوزن</a>
         <a href="terms.html">الشروط والأحكام</a>
         <a href="privacy.html">سياسة الخصوصية</a>
@@ -172,7 +173,7 @@ def faq_ld(body):
 from sectors import SECTORS
 
 # الصفحات اللي بدنا غوغل يلاقيها (404 وget ما بتنفهرس)
-SITEMAP_PAGES = [('', '1.0', 'weekly'), ('tr/', '0.9', 'weekly'), ('sectors.html', '0.9', 'monthly')] + [(f"{x['slug']}.html", '0.8', 'monthly') for x in SECTORS] + [('agents.html', '0.8', 'monthly'), ('reviews.html', '0.7', 'weekly'), ('update.html', '0.6', 'weekly'), ('terms.html', '0.3', 'yearly'), ('privacy.html', '0.3', 'yearly')]
+SITEMAP_PAGES = [('', '1.0', 'weekly'), ('tr/', '0.9', 'weekly'), ('sectors.html', '0.9', 'monthly')] + [(f"{x['slug']}.html", '0.8', 'monthly') for x in SECTORS] + [('agents.html', '0.8', 'monthly'), ('academy.html', '0.8', 'monthly'), ('reviews.html', '0.7', 'weekly'), ('update.html', '0.6', 'weekly'), ('terms.html', '0.3', 'yearly'), ('privacy.html', '0.3', 'yearly')]
 
 
 def esc(t):
