@@ -2,13 +2,117 @@ title: دورات وزن — شهادة مستخدم ومحاسب وزن
 description: تعلّم برنامج وزن خطوة بخطوة بحلقات قصيرة ونسخة تدريب على الويب، وخذ شهادة إتمام من وزن برقم تحقق: مستخدم وزن ومحاسب وزن.
 active: academy.html
 ---
-<div class="dark">
-  <div class="blob a"></div><div class="grid-bg"></div>
-  <div class="page-hero"><div class="wrap reveal"><span class="kicker"><i></i>دورات أونلاين</span><h1>دورات وزن</h1><p>حلقات قصيرة بالترتيب، نسخة تدريب على الويب 15 يوم، وامتحان عملي على البرنامج. اللي بينجح بياخد شهادة إتمام من وزن برقم تحقق.</p></div></div>
-  <div style="height:40px"></div>
+<div class="ac-hero">
+  <div class="wrap ac-hero-in">
+    <div class="ac-hero-txt">
+      <h1>دورات وزن</h1>
+      <p>حلقات قصيرة بالترتيب، نسخة تدريب على الويب 15 يوم، وامتحان عملي على البرنامج. اللي بينجح بياخد شهادة إتمام من وزن برقم تحقق.</p>
+      <ul class="ac-steps"><li><b>1</b>سجّل وادفع بشام كاش</li><li><b>2</b>تفرّج وتمرّن 15 يوم</li><li><b>3</b>امتحان وشهادة</li></ul>
+    </div>
+    <div class="ac-stage" aria-hidden="true">
+      <div class="ac-scene" id="acScene">
+        <div class="ac-layer ac-screen"><img src="assets/img/dashboard.webp" alt="" width="1200" height="750" /><span class="ac-play"></span><span class="ac-ep">الحلقة 3 · فاتورة مبيع</span></div>
+        <div class="ac-layer ac-cert">
+          <div class="ac-cert-top"><span class="ac-logo">وزن</span><span>شهادة إتمام</span></div>
+          <div class="ac-cert-name">مستخدم وزن</div>
+          <div class="ac-cert-line"></div><div class="ac-cert-line short"></div>
+          <div class="ac-cert-foot"><span class="ac-seal">✓</span><span dir="ltr">WZ-7K4Q-29</span></div>
+        </div>
+        <div class="ac-layer ac-chip c1">8 حلقات</div>
+        <div class="ac-layer ac-chip c2">نسخة تدريب</div>
+        <div class="ac-layer ac-chip c3">امتحان عملي</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <style>
+
+/* الواجهة: مشهد 3D (شاشة الحلقة + الشهادة) بيلحق الماوس، وبيتركّب مرة وحدة عند الفتح */
+.ac-hero { background: var(--bottle, #0b3a32); background-image: repeating-linear-gradient(180deg, transparent 0 41px, rgba(255,255,255,.05) 41px 42px); color: #cfe2db; overflow: hidden; }
+.ac-hero-in { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; padding: 56px 0 64px; }
+.ac-hero h1 { color: #fff; font-size: clamp(36px, 5vw, 60px); margin: 0 0 14px; line-height: 1.25; }
+.ac-hero p { font-size: 18px; margin: 0 0 22px; max-width: 32em; }
+.ac-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.ac-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid rgba(255,255,255,.18); border-radius: 99px; font-size: 15px; color: #fff; }
+.ac-steps b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #f2b13c; color: #0b3a32; font-size: 14px; }
+.ac-stage { perspective: 1100px; height: 380px; }
+.ac-scene { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, -16deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.ac-layer { position: absolute; transform-style: preserve-3d; }
+.ac-screen { inset: 30px 8% 50px 14%; border-radius: 14px; overflow: hidden; background: #061f1a; border: 8px solid #061f1a; box-shadow: 0 30px 70px rgba(0,0,0,.45); transform: translateZ(0); }
+.ac-screen img { width: 100%; height: 100%; object-fit: cover; opacity: .75; }
+.ac-play { position: absolute; inset: 0; margin: auto; width: 74px; height: 74px; border-radius: 50%; background: rgba(242,177,60,.95); box-shadow: 0 0 0 10px rgba(242,177,60,.25); }
+.ac-play::after { content: ''; position: absolute; inset: 0; margin: auto; width: 0; height: 0; border-block: 14px solid transparent; border-inline-end: 22px solid #0b3a32; transform: translateX(-3px); }
+.ac-ep { position: absolute; bottom: 10px; inset-inline-start: 10px; background: rgba(6,31,26,.85); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+.ac-cert { width: 250px; inset-inline-end: 0; bottom: 6px; background: #fffdf6; color: #0f1f1b; border-radius: 10px; padding: 16px 18px; box-shadow: 0 24px 50px rgba(0,0,0,.4); border: 1px solid #ead9a8; transform: translateZ(90px) rotateZ(4deg); }
+.ac-cert::before { content: ''; position: absolute; inset: 6px; border: 1.5px solid #d9b25c; border-radius: 6px; pointer-events: none; }
+.ac-cert-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: #8a6a1e; }
+.ac-logo { background: #12785f; color: #fff; border-radius: 7px; padding: 0 8px; font-weight: 800; }
+.ac-cert-name { font-size: 24px; font-weight: 800; margin: 12px 0 10px; color: #0b3a32; }
+.ac-cert-line { height: 6px; border-radius: 3px; background: #ece3c9; margin-bottom: 7px; }
+.ac-cert-line.short { width: 60%; }
+.ac-cert-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 12px; color: #6b5a2e; }
+.ac-seal { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffd479, #d9961c); color: #5a3d00; display: grid; place-items: center; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.ac-chip { padding: 7px 14px; border-radius: 99px; background: #fff; color: #0b3a32; font-weight: 800; font-size: 14px; box-shadow: 0 12px 28px rgba(0,0,0,.3); white-space: nowrap; }
+.ac-chip.c1 { top: 6px; inset-inline-start: 6%; transform: translateZ(140px); }
+.ac-chip.c2 { top: 44%; inset-inline-start: 0; transform: translateZ(60px); background: #f2b13c; }
+.ac-chip.c3 { top: 0; inset-inline-end: 12%; transform: translateZ(40px); background: #e4f1ec; }
+/* التركيب عند الفتح: كل طبقة بتجي من عمقها */
+@media (prefers-reduced-motion: no-preference) {
+  .ac-screen { animation: acIn .9s cubic-bezier(.2,.7,.2,1) both; }
+  .ac-cert { animation: acCert 1s .35s cubic-bezier(.2,.8,.25,1.15) both; }
+  .ac-chip { animation: acChip .7s cubic-bezier(.2,.8,.25,1.2) both; }
+  .ac-chip.c1 { animation-delay: .7s; } .ac-chip.c2 { animation-delay: .85s; } .ac-chip.c3 { animation-delay: 1s; }
+  .ac-play { animation: acPulse 2.4s 1.4s ease-in-out infinite; }
+}
+@keyframes acIn { from { opacity: 0; transform: translateZ(-260px) rotateY(18deg); } }
+@keyframes acCert { from { opacity: 0; transform: translateZ(320px) translateY(60px) rotateZ(-14deg) rotateX(30deg); } }
+@keyframes acChip { from { opacity: 0; transform: translateZ(0) scale(.4); } }
+@keyframes acPulse { 50% { box-shadow: 0 0 0 18px rgba(242,177,60,0); } }
+
+/* كرت الدخول: بيميل مع الماوس، والمؤشر الذهبي بينزلق بين «دخول» و«حساب جديد» */
+.ac-auth { position: relative; margin-top: -78px; z-index: 2; transform-style: preserve-3d; transform: perspective(1200px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .35s ease, box-shadow .35s; box-shadow: 0 30px 70px rgba(11,58,50,.18) !important; }
+.ac-auth::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.55), transparent 45%); mix-blend-mode: soft-light; }
+.ac .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f3; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+.ac .seg button { position: relative; z-index: 1; font: inherit; font-weight: 800; padding: 10px; border: 0; background: none; cursor: pointer; color: #5a6b66; border-radius: 9px; transition: color .25s; }
+.ac .seg button.on { color: #0b3a32; }
+.ac .seg i { position: absolute; top: 4px; bottom: 4px; inset-inline-start: 4px; width: calc(50% - 4px); background: #fff; border-radius: 9px; box-shadow: 0 2px 8px rgba(11,58,50,.12), inset 0 -2px 0 #f2b13c; transition: transform .35s cubic-bezier(.3,.8,.3,1.1); }
+.ac .seg.reg i { transform: translateX(-100%); }
+html[dir=ltr] .ac .seg.reg i { transform: translateX(100%); }
+.ac .gbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font: inherit; font-weight: 800; font-size: 16px; padding: 12px; border-radius: 12px; border: 1.5px solid #d6e0dc; background: #fff; color: #1f2a27; cursor: pointer; transition: transform .15s, box-shadow .2s, border-color .2s; }
+.ac .gbtn:hover { border-color: #9cbdb2; box-shadow: 0 8px 22px rgba(11,58,50,.12); transform: translateY(-1px); }
+.ac .gbtn:active { transform: translateY(1px) scale(.99); }
+.ac .gbtn svg { width: 22px; height: 22px; }
+.ac .gbtn[disabled] { opacity: .6; cursor: wait; }
+.ac .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+.ac .or::before, .ac .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.ac .field { position: relative; }
+.ac .field input { width: 100%; padding: 22px 14px 8px; border-radius: 12px; border: 1.5px solid var(--line); transition: border-color .2s, box-shadow .2s; }
+.ac .field span { position: absolute; inset-inline-start: 14px; top: 15px; color: var(--muted); font-weight: 700; font-size: 15px; pointer-events: none; transition: transform .2s, font-size .2s, color .2s; transform-origin: right top; }
+.ac .field input:focus { outline: none; border-color: #12785f; box-shadow: 0 0 0 4px rgba(18,120,95,.12); }
+.ac .field input:focus + span, .ac .field input:not(:placeholder-shown) + span { transform: translateY(-10px); font-size: 12px; color: #12785f; }
+.ac .formx { display: grid; gap: 12px; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .ac .formx > * { animation: acRow .45s cubic-bezier(.2,.7,.2,1) both; }
+  .ac .formx > :nth-child(2) { animation-delay: .05s; } .ac .formx > :nth-child(3) { animation-delay: .1s; } .ac .formx > :nth-child(4) { animation-delay: .15s; } .ac .formx > :nth-child(5) { animation-delay: .2s; }
+  .ac .shake { animation: acShake .4s; }
+}
+@keyframes acRow { from { opacity: 0; transform: translateY(10px); } }
+@keyframes acShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.ac .gnote { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #e4f1ec; color: #0b3a32; font-weight: 700; font-size: 15px; }
+.ac .gnote img, .ac .gnote svg { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.ac-burst { position: fixed; pointer-events: none; z-index: 90; width: 8px; height: 12px; border-radius: 2px; }
+@media (max-width: 860px) {
+  .ac-hero-in { grid-template-columns: 1fr; text-align: center; padding: 40px 0 90px; }
+  .ac-hero p { margin-inline: auto; }
+  .ac-steps { justify-content: center; }
+  .ac-stage { height: 280px; max-width: 460px; width: 100%; margin: 0 auto; }
+  .ac-scene { --ry: -8deg; --rx: 6deg; }
+  .ac-screen { inset: 34px 6% 40px 10%; }
+  .ac-cert { width: 170px; padding: 12px 14px; inset-inline-end: 4%; bottom: 0; transform: translateZ(50px) rotateZ(4deg); }
+  .ac-chip { font-size: 13px; }
+  .ac-cert-name { font-size: 19px; }
+}
 .ac { max-width: 920px; margin: 34px auto 90px; display: grid; gap: 18px; }
 .ac .card h2 { margin: 0 0 6px; font-size: 21px; color: var(--g); }
 .ac .muted { color: var(--muted); font-size: 15px; }
@@ -46,4 +150,4 @@ active: academy.html
     <div class="card"><p class="muted">عم حمّل…</p></div>
   </div>
 </div>
-<script src="assets/js/academy.js?v=1" defer></script>
+<script src="assets/js/academy.js?v=2" defer></script>

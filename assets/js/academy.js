@@ -46,18 +46,88 @@
       <div class="card"><h2>المستويات</h2>${cfg.courses.map((c) => `<div class="course"><b>${esc(c.name)}</b> <span class="muted">— ${c.episodes.length} حلقات</span>${episodes(c.episodes, false)}</div>`).join('')}</div>`;
   }
 
+  const GICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  const field = (name, label, attrs = '') => `<label class="field"><input name="${name}" placeholder=" " ${attrs} /><span>${label}</span></label>`;
+  let g = null; // {idToken, name, email, photo, need}
+
   function authCard() {
     const reg = view === 'register';
-    return `<div class="card"><div class="tabs"><button data-v="login" class="${reg ? '' : 'on'}">تسجيل الدخول</button><button data-v="register" class="${reg ? 'on' : ''}">حساب جديد</button></div>
-      <form id="auth">
-        ${reg ? '<label>اسمك الكامل (متل ما بدك ياه عالشهادة)<input name="name" required autocomplete="name" placeholder="الاسم والكنية" /></label>' : ''}
-        <label>رقم الموبايل<input name="phone" required inputmode="tel" dir="ltr" autocomplete="tel" placeholder="09xx xxx xxx" /></label>
-        <label>كلمة السر<input name="password" type="password" required minlength="${reg ? 6 : 1}" autocomplete="${reg ? 'new-password' : 'current-password'}" /></label>
+    if (g) {
+      return `<div class="card ac-auth"><form id="gform" class="formx">
+        <div class="gnote">${g.photo ? `<img src="${esc(g.photo)}" alt="" referrerpolicy="no-referrer" />` : GICON}<span>${esc(g.email)}<br><span class="muted" style="font-weight:400">${g.need === 'password' ? 'هالرقم إلو حساب. اكتب كلمة سرّو مرة وحدة لنربطو بغوغل.' : 'آخر خطوة: رقم موبايلك واسمك متل ما بدك ياه عالشهادة.'}</span></span></div>
+        ${field('phone', 'رقم الموبايل', `required inputmode="tel" dir="ltr" autocomplete="tel" value="${esc(g.phone || '')}"`)}
+        ${g.need === 'password' ? field('password', 'كلمة السر', 'type="password" required autocomplete="current-password"') : field('name', 'اسمك الكامل (الاسم والكنية)', `required autocomplete="name" value="${esc(g.name || '')}"`)}
+        <p class="err" id="aerr">${esc(msg)}</p>
+        <button class="btn primary">${g.need === 'password' ? 'ربط ودخول' : 'متابعة'}</button>
+        <button type="button" class="btn sm" id="gcancel">رجوع</button>
+      </form></div>`;
+    }
+    return `<div class="card ac-auth">
+      <div class="seg ${reg ? 'reg' : ''}"><i></i><button data-v="login" class="${reg ? '' : 'on'}">تسجيل الدخول</button><button data-v="register" class="${reg ? 'on' : ''}">حساب جديد</button></div>
+      <button type="button" class="gbtn" id="google">${GICON}<span>${reg ? 'سجّل بحساب غوغل' : 'ادخل بحساب غوغل'}</span></button>
+      <div class="or">أو برقم الموبايل</div>
+      <form id="auth" class="formx" style="margin-top:12px">
+        ${reg ? field('name', 'اسمك الكامل (متل ما بدك ياه عالشهادة)', 'required autocomplete="name"') : ''}
+        ${field('phone', 'رقم الموبايل', 'required inputmode="tel" dir="ltr" autocomplete="tel"')}
+        ${field('password', 'كلمة السر', `type="password" required minlength="${reg ? 6 : 1}" autocomplete="${reg ? 'new-password' : 'current-password'}"`)}
         <p class="err" id="aerr">${esc(msg)}</p>
         <button class="btn primary">${reg ? 'إنشاء الحساب' : 'دخول'}</button>
         ${reg ? '' : `<p class="muted">نسيت كلمة السر؟ <a href="https://wa.me/${WA}?text=${encodeURIComponent('نسيت كلمة سر دورات وزن')}" rel="noopener">راسلنا عالواتساب</a></p>`}
       </form>
       ${cfg.open ? '' : '<p class="err">التسجيل بالدورات مسكّر حالياً.</p>'}</div>`;
+  }
+
+  /** تسجيل الدخول بغوغل عبر Firebase (نفس مشروع التقييمات)، واللوحة بتتأكد من التوكن */
+  async function googleSignIn() {
+    const SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
+    const [{ initializeApp, getApps }, auth, { firebaseConfig }] = await Promise.all([import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-auth.js`), import('./firebase-config.js')]);
+    const app = getApps()[0] || initializeApp(firebaseConfig);
+    const au = auth.getAuth(app);
+    const provider = new auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const r = await auth.signInWithPopup(au, provider);
+    return { idToken: await r.user.getIdToken(), name: r.user.displayName || '', email: r.user.email || '', photo: r.user.photoURL || '' };
+  }
+
+  async function signedIn(tok, el) {
+    token = tok;
+    localStorage.setItem(KEY, token);
+    msg = '';
+    g = null;
+    burst(el);
+    await refresh();
+  }
+
+  /** شرايط ذهبية وخضرا بتطلع من الزر لما ينجح الدخول */
+  function burst(el) {
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const cols = ['#f2b13c', '#12785f', '#ffd479', '#0b3a32', '#e4f1ec'];
+    for (let i = 0; i < 36; i++) {
+      const d = document.createElement('i');
+      d.className = 'ac-burst';
+      d.style.background = cols[i % cols.length];
+      d.style.left = r.left + r.width / 2 + 'px';
+      d.style.top = r.top + r.height / 2 + 'px';
+      document.body.appendChild(d);
+      const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 220;
+      d.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v - 80}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => d.remove();
+    }
+  }
+
+  /** الميلان مع الماوس (مش عالجوال ولا مع تقليل الحركة) */
+  function tilt(el, vars, max) {
+    if (!el || el.dataset.tilt || matchMedia('(hover: none), (prefers-reduced-motion: reduce)').matches) return;
+    el.dataset.tilt = '1';
+    const host = vars.host || el;
+    host.addEventListener('pointermove', (e) => {
+      const r = host.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty(vars.x, (-y * max).toFixed(2) + 'deg');
+      el.style.setProperty(vars.y, (x * max * 1.4 + (vars.base || 0)).toFixed(2) + 'deg');
+      if (vars.glow) { el.style.setProperty('--gx', ((x + 0.5) * 100).toFixed(1) + '%'); el.style.setProperty('--gy', ((y + 0.5) * 100).toFixed(1) + '%'); }
+    });
+    host.addEventListener('pointerleave', () => { el.style.removeProperty(vars.x); el.style.removeProperty(vars.y); });
   }
 
   function offersCard() {
@@ -148,7 +218,49 @@
   }
 
   function bind() {
-    root.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { view = b.dataset.v; msg = ''; render(); }));
+    root.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; msg = ''; render(); }));
+    tilt(root.querySelector('.ac-auth'), { x: '--tx', y: '--ty', glow: true }, 5);
+    const gb = root.querySelector('#google');
+    if (gb) gb.onclick = async () => {
+      gb.disabled = true;
+      try {
+        const u = await googleSignIn();
+        const r = await call('google', { idToken: u.idToken });
+        if (r.token) return await signedIn(r.token, gb);
+        g = { ...u, need: r.need };
+        msg = '';
+        render();
+      } catch (err) {
+        gb.disabled = false;
+        if (/popup-closed|cancelled-popup/.test(err?.code || '')) return;
+        msg = /popup-blocked/.test(err?.code || '') ? 'المتصفح منع نافذة غوغل. اسمحلها وجرّب مرة تانية.' : err.message || 'ما زبط الدخول بغوغل';
+        const e = root.querySelector('#aerr');
+        if (e) e.textContent = msg;
+      }
+    };
+    const gf = root.querySelector('#gform');
+    if (gf) {
+      gf.onsubmit = async (e) => {
+        e.preventDefault();
+        const f = Object.fromEntries(new FormData(gf));
+        const btn = gf.querySelector('button.primary');
+        btn.disabled = true;
+        try {
+          const r = await call('google', { idToken: g.idToken, phone: f.phone, ...(f.name ? { name: f.name } : {}), ...(f.password ? { password: f.password } : {}) });
+          if (r.token) return await signedIn(r.token, btn);
+          if (r.need === 'password' && g.need === 'password') throw new Error('كلمة السر غلط');
+          g = { ...g, need: r.need, phone: f.phone, name: f.name || g.name };
+          msg = '';
+          render();
+        } catch (err) {
+          msg = err.message;
+          gf.querySelector('#aerr').textContent = msg;
+          gf.classList.remove('shake'); void gf.offsetWidth; gf.classList.add('shake');
+          btn.disabled = false;
+        }
+      };
+      gf.querySelector('#gcancel').onclick = () => { g = null; msg = ''; render(); };
+    }
     const auth = root.querySelector('#auth');
     if (auth) auth.onsubmit = async (e) => {
       e.preventDefault();
@@ -157,13 +269,11 @@
       btn.disabled = true;
       try {
         const r = await call(view === 'register' ? 'register' : 'login', f);
-        token = r.token;
-        localStorage.setItem(KEY, token);
-        msg = '';
-        await refresh();
+        await signedIn(r.token, btn);
       } catch (err) {
         msg = err.message;
         root.querySelector('#aerr').textContent = msg;
+        auth.classList.remove('shake'); void auth.offsetWidth; auth.classList.add('shake');
         btn.disabled = false;
       }
     };
@@ -220,6 +330,9 @@
     }
     render();
   }
+
+  const scene = document.getElementById('acScene');
+  tilt(scene, { x: '--rx', y: '--ry', base: -16, host: document.querySelector('.ac-hero') }, 14);
 
   (async () => {
     try {
