@@ -61,7 +61,7 @@
         <li>بتحوّل المبلغ بـ <b>شام كاش</b> وبترفع صورة الإيصال. منراجعو خلال نص ساعة لـ ${cfg.reviewHours} ساعات.</li>
         <li>بينفتحلك التدريب ${cfg.days} يوم: الحلقات بالترتيب، ونسخة تدريب من وزن على الويب تتمرّن عليها.</li>
         <li>بآخر الدورة امتحان أونلاين ساعة: 20 سؤال نظري و5 مهام عملية بنسخة التدريب، والنجاح من 70 (${cfg.attempts} محاولات، وكل مرة أسئلة وأرقام جديدة).</li>
-        <li>اللي بينجح بياخد <b>شهادة مطبوعة من وزن</b> باسمو وتقديرو، منبروزها ومنبعتلو ياها بالشحن لعندو، وعليها باركود ورمز أمان للتحقق.</li>
+        <li>اللي بينجح بياخد <b>شهادة مطبوعة من وزن</b> باسمو وتقديرو، منبروزها ومنبعتلو ياها بالشحن لعندو، وعليها باركود للتحقق.</li>
       </ol></div>
       <div class="card"><h2>المستويات</h2>${cfg.courses.map((c) => `<div class="course"><b>${esc(c.name)}</b> <span class="muted">— ${c.episodes.length} حلقات</span>${episodes(c.episodes, false)}</div>`).join('')}</div>`;
   }
@@ -285,14 +285,13 @@
     if (!verify) return '';
     const v = verify;
     return `<div class="card verify ${v.ok ? 'good' : 'bad'}"><h2>التحقق من شهادة</h2>${v.loading ? '<p class="muted">عم نتحقق…</p>' : v.ok
-      ? `<p class="ok">شهادة صحيحة صادرة عن وزن ✓</p>${v.seal === true ? '<p class="ok">رمز الأمان مطابق ✓</p>' : v.seal === false ? '<p class="err">⚠ رمز الأمان مش مطابق: هالشهادة ممكن تكون معدّلة أو مزوّرة. قارن الاسم المكتوب عليها بالاسم هون.</p>' : ''}<p>الاسم المسجّل عنا: <b>${esc(v.name)}</b><br>${esc(v.course)}<br>بتقدير ${esc(v.grade)} · بتاريخ ${esc(new Date(v.at).toLocaleDateString('ar-SY', { year: 'numeric', month: 'long', day: 'numeric' }))}<br><span class="code" style="display:inline-block">${esc(v.cert)}</span></p>`
+      ? `<p class="ok">شهادة صحيحة صادرة عن وزن ✓</p>${v.seal === false ? '<p class="err">⚠ الباركود مش مطابق للبيانات: قارن الاسم المكتوب عالشهادة بالاسم هون.</p>' : ''}<p>الاسم المسجّل عنا: <b>${esc(v.name)}</b><br>${esc(v.course)}<br>بتقدير ${esc(v.grade)} · بتاريخ ${esc(new Date(v.at).toLocaleDateString('ar-SY', { year: 'numeric', month: 'long', day: 'numeric' }))}<br><span class="code" style="display:inline-block">${esc(v.cert)}</span></p>`
       : '<p class="err">ما لقينا شهادة بهالرقم. تأكد من الرقم، أو راسلنا عالواتساب.</p>'}
       <button type="button" class="btn sm" id="vclose">إغلاق</button></div>`;
   }
   function verifyForm() {
     return `<div class="card"><h2>تحقق من شهادة</h2><p class="muted">عندك شهادة من دورات وزن؟ اكتب رقمها (متل W1-ABC234) أو امسح الباركود اللي عليها.</p>
-      <form id="vform" class="row" style="margin-top:8px"><input name="c" dir="ltr" placeholder="رقم الشهادة W1-XXXXXX" style="flex:1;min-width:160px" required /><input name="s" dir="ltr" placeholder="رمز الأمان XXXX-XXXX" style="flex:1;min-width:140px" /><button class="btn">تحقق</button></form>
-      <p class="muted" style="margin-top:6px">رمز الأمان مطبوع جنب الباركود. إذا حدا غيّر الاسم عالشهادة ما بيطابق.</p></div>`;
+      <form id="vform" class="row" style="margin-top:8px"><input name="c" dir="ltr" placeholder="W1-XXXXXX" style="flex:1;min-width:160px" required /><button class="btn">تحقق</button></form></div>`;
   }
   async function checkCert(code, seal) {
     verify = { loading: true };
@@ -445,7 +444,7 @@
       catch (x) { btn.disabled = false; sf.querySelector('[data-shiperr]').textContent = x.message; }
     }));
     const vf = root.querySelector('#vform');
-    if (vf) vf.onsubmit = (e) => { e.preventDefault(); checkCert(vf.elements.c.value.trim(), vf.elements.s.value.trim()); };
+    if (vf) vf.onsubmit = (e) => { e.preventDefault(); checkCert(vf.elements.c.value.trim()); };
     const vc = root.querySelector('#vclose');
     if (vc) vc.onclick = () => { verify = null; if (/cert=/.test(location.hash)) history.replaceState(null, '', location.pathname); render(); };
     root.querySelectorAll('[data-retake]').forEach((b) => (b.onclick = () => { pick = 'retake:' + b.dataset.retake; render(); }));
