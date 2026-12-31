@@ -26,11 +26,30 @@
   const money = (o) => `${o.usd}$${o.syp ? ` <span class="muted">(${Number(o.syp).toLocaleString('en')} ل.س)</span>` : ''}`;
   const date = (d) => new Date(d).toLocaleDateString('ar-SY', { day: 'numeric', month: 'long' });
 
+  // مشغّل جوّا الصفحة: الرابط ما بيطلع كرابط، وبلا زر تحميل ولا كليك يمين
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('[data-play]');
+    if (!b) return;
+    ev.preventDefault();
+    const box = document.createElement('div');
+    box.className = 'ac-player';
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px';
+    box.innerHTML = `<div style="width:min(1100px,100%);display:flex;justify-content:space-between;align-items:center;color:#fff"><b>${esc(b.dataset.title || '')}</b><button type="button" class="btn sm" data-close>إغلاق ✕</button></div><video controls autoplay playsinline controlslist="nodownload noremoteplayback" disablepictureinpicture style="width:min(1100px,100%);max-height:80vh;background:#000;border-radius:12px"></video>`;
+    const v = box.querySelector('video');
+    v.src = b.dataset.play;
+    v.addEventListener('contextmenu', (e) => e.preventDefault());
+    const close = () => { v.pause(); v.removeAttribute('src'); v.load(); box.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-close]')) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(box);
+  });
+
   function episodes(list, links) {
     return `<ul class="eps">${list.map((e, i) => {
       const t = typeof e === 'string' ? e : e.title;
       const url = links && e.url;
-      return `<li><span class="n">${i + 1}</span><span>${esc(t)}</span>${url ? `<a class="btn sm primary" style="margin-inline-start:auto" href="${esc(url)}" target="_blank" rel="noopener">شاهد</a>` : links ? '<span class="soon">قريباً</span>' : ''}</li>`;
+      return `<li><span class="n">${i + 1}</span><span>${esc(t)}</span>${url ? `<button type="button" class="btn sm primary" style="margin-inline-start:auto" data-play="${esc(url)}" data-title="${esc(t)}">شاهد</button>` : links ? '<span class="soon">قريباً</span>' : ''}</li>`;
     }).join('')}</ul>`;
   }
 
