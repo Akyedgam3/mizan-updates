@@ -10,7 +10,7 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let token = localStorage.getItem(KEY) || '';
   let cfg = null, me = null, view = 'login', pick = null, msg = '';
-  let exam = null, result = null, verify = null, tick = 0;
+  let exam = null, result = null, verify = null, tick = 0, editProf = false;
 
   async function call(path, body) {
     const r = await fetch(PANEL + '/api/academy/' + path, {
@@ -88,6 +88,7 @@
       <div class="or">أو برقم الموبايل</div>
       <form id="auth" class="formx" style="margin-top:12px">
         ${reg ? field('name', 'اسمك الكامل (متل ما بدك ياه عالشهادة)', 'required autocomplete="name"') : ''}
+        ${reg ? profFields(null) : ''}
         ${field('phone', 'رقم الموبايل', 'required inputmode="tel" dir="ltr" autocomplete="tel"')}
         ${field('password', 'كلمة السر', `type="password" required minlength="${reg ? 6 : 1}" autocomplete="${reg ? 'new-password' : 'current-password'}"`)}
         <p class="err" id="aerr">${esc(msg)}</p>
@@ -95,6 +96,23 @@
         ${reg ? '' : `<p class="muted">نسيت كلمة السر؟ <a href="https://wa.me/${WA}?text=${encodeURIComponent('نسيت كلمة سر دورات وزن')}" rel="noopener">راسلنا عالواتساب</a></p>`}
       </form>
       ${cfg.open ? '' : '<p class="err">التسجيل بالدورات مسكّر حالياً.</p>'}</div>`;
+  }
+
+  /** البيانات الرسمية اللي بتنطبع عالشهادة */
+  function profFields(p) {
+    return `<p class="muted" style="margin:0">بياناتك الرسمية متل ما هي عالهوية، لأنها بتنطبع عالشهادة:</p>
+      ${field('nid', 'الرقم الوطني (11 رقم)', `required inputmode="numeric" dir="ltr" maxlength="11" pattern="[0-9٠-٩]{11}" value="${esc(p?.nid || '')}"`)}
+      ${field('mother', 'اسم الأم', `required value="${esc(p?.mother || '')}"`)}
+      <div class="row" style="flex-wrap:nowrap;gap:10px"><label class="pf" style="flex:1">تاريخ الميلاد<input name="birth" type="date" required value="${esc(p?.birth || '')}" max="${new Date().toISOString().slice(0, 10)}" /></label>
+      <label class="pf" style="flex:1">الجنس<select name="sex" required><option value="" ${p ? '' : 'selected'} disabled>اختار</option><option value="m" ${p?.sex === 'm' ? 'selected' : ''}>ذكر</option><option value="f" ${p?.sex === 'f' ? 'selected' : ''}>أنثى</option></select></label></div>`;
+  }
+  function profileCard() {
+    if (me.profile && !editProf) return '';
+    if (me.profileLocked) return '';
+    return `<div class="card prof-need"><h2>${me.profile ? 'تعديل بياناتك الرسمية' : 'كمّل بياناتك الرسمية'}</h2>
+      <p class="muted">الشهادة رسمية ومطبوعة، وعليها اسمك واسم أمك وتاريخ ميلادك ورقمك الوطني. بدونهن ما فيك تقدّم الامتحان.</p>
+      <form id="prof" class="formx">${field('name', 'اسمك الكامل (الاسم والكنية)', `required value="${esc(me.name)}"`)}${profFields(me.profile)}
+      <p class="err" id="prerr"></p><div class="row"><button class="btn primary">حفظ البيانات</button>${me.profile ? '<button type="button" class="btn sm" id="pcancel">إلغاء</button>' : ''}</div></form></div>`;
   }
 
   /** تسجيل الدخول بغوغل عبر Firebase (نفس مشروع التقييمات)، واللوحة بتتأكد من التوكن */
@@ -203,6 +221,7 @@
     if (c.passed) return `<div class="exam-pass"><b>مبروك، نجحت بعلامة ${c.passed.score}%</b>
       <p class="muted">رقم الشهادة: <span class="code" style="display:inline-block">${esc(c.passed.cert)}</span></p>
       <p class="muted">${c.passed.delivered ? 'استلمت الشهادة المطبوعة ✓' : 'الشهادة مطبوعة باسمك متل ما هو فوق، ومنسلّمك ياها بإيدك. رح نتواصل معك عالواتساب لنتفق عالتسليم.'}</p></div>`;
+    if (!me.profile && !c.exam) return `<div class="exam-cta"><h3>الامتحان</h3><p class="muted">قبل الامتحان كمّل بياناتك الرسمية فوق (الرقم الوطني واسم الأم وتاريخ الميلاد)، لأنها بتنطبع عالشهادة.</p></div>`;
     if (c.exam) return `<div class="exam-cta"><p class="ok">عندك امتحان مفتوح، كمّلو قبل ما يخلص الوقت.</p><button type="button" class="btn primary" data-exam="${c.id}">كمّل الامتحان</button></div>`;
     if (!c.active) return `<p class="muted">خلصت فترة التدريب. لتقدّم الامتحان من جديد اطلب إعادة (محاولتين و7 أيام تدريب).</p>${retakeBtn(c)}`;
     if (c.attempts <= 0) return `<p class="muted">خلصت محاولات الامتحان. فيك تطلب إعادة (محاولتين و7 أيام تدريب زيادة).</p>${retakeBtn(c)}`;
@@ -276,8 +295,8 @@
       root.innerHTML = verifyCard() + authCard() + intro() + verifyForm();
     } else {
       const has = me.courses.some((c) => c.enrolled);
-      root.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">أهلين ${esc(me.name.split(' ')[0])}</h2><button class="btn sm" id="logout">خروج</button></div><p class="muted">الاسم عالشهادة: <b>${esc(me.name)}</b> · <span dir="ltr">+${esc(me.phone)}</span></p></div>`
-        + coursesCard() + ordersCard() + offersCard() + (has ? '' : intro()) + verifyForm();
+      root.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">أهلين ${esc(me.name.split(' ')[0])}</h2><button class="btn sm" id="logout">خروج</button></div><p class="muted">الاسم عالشهادة: <b>${esc(me.name)}</b> · <span dir="ltr">+${esc(me.phone)}</span></p>${me.profile ? `<p class="muted">${me.profile.sex === 'f' ? 'ابنة' : 'ابن'} ${esc(me.profile.mother)} · مواليد ${esc(me.profile.birth)} · الرقم الوطني <span dir="ltr">${esc(me.profile.nid)}</span>${me.profileLocked ? '' : ' · <button type="button" class="btn sm" id="pedit">تعديل</button>'}</p>` : ''}</div>`
+        + profileCard() + coursesCard() + ordersCard() + offersCard() + (has ? '' : intro()) + verifyForm();
       root.innerHTML = verifyCard() + root.innerHTML;
     }
     bind();
@@ -381,6 +400,18 @@
       try { exam = await call('exam/start', { course: c.id }); render(); window.scrollTo({ top: root.offsetTop - 80, behavior: 'smooth' }); }
       catch (e) { b.disabled = false; alert(e.message); }
     }));
+    const pe = root.querySelector('#pedit');
+    if (pe) pe.onclick = () => { editProf = true; render(); root.querySelector('#prof')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    const pc = root.querySelector('#pcancel');
+    if (pc) pc.onclick = () => { editProf = false; render(); };
+    const pf = root.querySelector('#prof');
+    if (pf) pf.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = pf.querySelector('button.primary');
+      btn.disabled = true;
+      try { me = await call('profile', Object.fromEntries(new FormData(pf))); editProf = false; render(); }
+      catch (x) { btn.disabled = false; pf.querySelector('#prerr').textContent = x.message; }
+    };
     const vf = root.querySelector('#vform');
     if (vf) vf.onsubmit = (e) => { e.preventDefault(); checkCert(vf.elements.c.value.trim()); };
     const vc = root.querySelector('#vclose');
