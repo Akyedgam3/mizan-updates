@@ -6,7 +6,7 @@ active: academy.html
   <div class="wrap ac-hero-in">
     <div class="ac-hero-txt">
       <h1>دورات وزن</h1>
-      <p>حلقات قصيرة بالترتيب، نسخة تدريب على الويب 15 يوم، وامتحان عملي على البرنامج. اللي بينجح بياخد شهادة إتمام من وزن برقم تحقق.</p>
+      <p>حلقات قصيرة بالترتيب، نسخة تدريب على الويب 15 يوم، وامتحان نظري وعملي على البرنامج. اللي بينجح بياخد شهادة مطبوعة من وزن باسمو، منسلّمو ياها بإيدو.</p>
       <ul class="ac-steps"><li><b>1</b>سجّل وادفع بشام كاش</li><li><b>2</b>تفرّج وتمرّن 15 يوم</li><li><b>3</b>امتحان وشهادة</li></ul>
     </div>
     <div class="ac-stage" aria-hidden="true">
@@ -140,6 +140,25 @@ html[dir=ltr] .ac .seg.reg i { transform: translateX(100%); }
 .ac .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff4d6; color: #8a5a00; }
 .ac .st.approved { background: #dcf3ea; color: #0f6e5c; }
 .ac .st.rejected { background: #fde8e7; color: #b42318; }
+/* الامتحان */
+.ac .exam-cta, .ac .exam-pass { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: #f4f8f6; border: 1px solid var(--line); }
+.ac .exam-cta h3 { margin: 0 0 4px; font-size: 17px; }
+.ac .exam-pass { background: #fffdf6; border-color: #ead9a8; }
+.ac .exam-pass b { color: #0b3a32; font-size: 17px; }
+.ac .exam-head { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.ac .timer { position: fixed; bottom: 16px; inset-inline-start: 16px; z-index: 50; font: 800 24px/1 ui-monospace, monospace; direction: ltr; padding: 10px 14px; border-radius: 12px; background: #0b3a32; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.ac .timer.low { background: #b42318; }
+.ac .exam h3 { margin: 20px 0 8px; font-size: 18px; color: var(--g); }
+.ac .qs { margin: 0; padding-inline-start: 22px; display: grid; gap: 14px; }
+.ac .qs li p { margin: 0 0 6px; font-weight: 700; line-height: 1.7; }
+.ac .opt { display: flex; gap: 8px; align-items: center; font-weight: 500; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 5px; cursor: pointer; }
+.ac .opt:has(input:checked) { border-color: var(--g); background: var(--g-lt); }
+.ac .opt input { width: auto; }
+.ac .ans { display: flex; align-items: center; gap: 8px; }
+.ac .ans input { max-width: 200px; direction: ltr; text-align: center; font-weight: 700; }
+.ac .big { font-size: 54px; font-weight: 900; color: var(--g); margin: 4px 0; }
+.ac .verify.good { border: 2px solid #12785f; }
+.ac .verify.bad { border: 2px solid #b42318; }
 .ac .course { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
 .ac .amount { font-size: 22px; font-weight: 900; color: var(--g); }
 @media (max-width: 640px) { .ac .pay { grid-template-columns: 1fr; } .ac .pay img { max-width: 260px; margin: 0 auto; } }

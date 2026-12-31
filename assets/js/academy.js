@@ -10,6 +10,7 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let token = localStorage.getItem(KEY) || '';
   let cfg = null, me = null, view = 'login', pick = null, msg = '';
+  let exam = null, result = null, verify = null, tick = 0;
 
   async function call(path, body) {
     const r = await fetch(PANEL + '/api/academy/' + path, {
@@ -59,8 +60,8 @@
         <li>بتعمل حساب برقم موبايلك، وبتختار المستوى.</li>
         <li>بتحوّل المبلغ بـ <b>شام كاش</b> وبترفع صورة الإيصال. منراجعو خلال نص ساعة لـ ${cfg.reviewHours} ساعات.</li>
         <li>بينفتحلك التدريب ${cfg.days} يوم: الحلقات بالترتيب، ونسخة تدريب من وزن على الويب تتمرّن عليها.</li>
-        <li>بآخر الدورة امتحان عملي على البرنامج (${cfg.attempts} محاولات)، وكل مرة أسئلة وأرقام جديدة.</li>
-        <li>اللي بينجح بياخد <b>شهادة إتمام من وزن</b> عليها اسمو ودرجتو ورقم تحقق.</li>
+        <li>بآخر الدورة امتحان أونلاين ساعة: 20 سؤال نظري و5 مهام عملية بنسخة التدريب، والنجاح من 70 (${cfg.attempts} محاولات، وكل مرة أسئلة وأرقام جديدة).</li>
+        <li>اللي بينجح بياخد <b>شهادة مطبوعة من وزن</b> باسمو وتقديرو، منسلّمو ياها بإيدو، وعليها باركود للتحقق.</li>
       </ol></div>
       <div class="card"><h2>المستويات</h2>${cfg.courses.map((c) => `<div class="course"><b>${esc(c.name)}</b> <span class="muted">— ${c.episodes.length} حلقات</span>${episodes(c.episodes, false)}</div>`).join('')}</div>`;
   }
@@ -192,18 +193,92 @@
     return `<div class="card"><h2>دوراتي</h2>
       ${active ? '<div class="row" style="margin:6px 0 4px"><button class="btn primary" id="train">افتح نسخة التدريب</button><span class="muted">وزن على الويب ببياناتك التدريبية، بتنمسح لما تخلص المدة.</span></div><p class="err" id="terr"></p>' : ''}
       ${mine.map((c) => `<div class="course"><div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b>${c.passed ? `<span class="st approved">ناجح ${c.passed.score}%</span>` : c.active ? `<span class="st approved">باقي ${c.daysLeft} يوم (لـ ${date(c.until)})</span>` : '<span class="st rejected">خلصت المدة</span>'}</div>
-        ${c.active ? episodes(c.episodes, true) + `<p class="muted">الامتحان العملي بينفتح بعد آخر حلقة. عندك ${c.attempts} محاولات.</p>` : `<p class="muted">خلصت فترة التدريب. إذا بدك تعيد الامتحان: إعادة بـ ${money(cfg.retake.find((r) => r.course === c.id))}.</p><button type="button" class="btn sm" data-retake="${c.id}">إعادة الامتحان</button>`}
+        ${c.active || c.passed ? episodes(c.episodes, c.active) : ''}
+        ${examBox(c)}
         ${pick === 'retake:' + c.id ? payBox(cfg.retake.find((r) => r.course === c.id), 'retake', c.id) : ''}</div>`).join('')}</div>`;
+  }
+
+  const retakeBtn = (c) => `<button type="button" class="btn sm" data-retake="${c.id}">إعادة الامتحان (${money(cfg.retake.find((r) => r.course === c.id))})</button>`;
+  function examBox(c) {
+    if (c.passed) return `<div class="exam-pass"><b>مبروك، نجحت بعلامة ${c.passed.score}%</b>
+      <p class="muted">رقم الشهادة: <span class="code" style="display:inline-block">${esc(c.passed.cert)}</span></p>
+      <p class="muted">${c.passed.delivered ? 'استلمت الشهادة المطبوعة ✓' : 'الشهادة مطبوعة باسمك متل ما هو فوق، ومنسلّمك ياها بإيدك. رح نتواصل معك عالواتساب لنتفق عالتسليم.'}</p></div>`;
+    if (c.exam) return `<div class="exam-cta"><p class="ok">عندك امتحان مفتوح، كمّلو قبل ما يخلص الوقت.</p><button type="button" class="btn primary" data-exam="${c.id}">كمّل الامتحان</button></div>`;
+    if (!c.active) return `<p class="muted">خلصت فترة التدريب. لتقدّم الامتحان من جديد اطلب إعادة (محاولتين و7 أيام تدريب).</p>${retakeBtn(c)}`;
+    if (c.attempts <= 0) return `<p class="muted">خلصت محاولات الامتحان. فيك تطلب إعادة (محاولتين و7 أيام تدريب زيادة).</p>${retakeBtn(c)}`;
+    return `<div class="exam-cta"><h3>الامتحان</h3><p class="muted">20 سؤال نظري و5 مهام عملية بتعملها بنسخة التدريب، بـ 60 دقيقة. النجاح من 70. عندك ${c.attempts} ${c.attempts === 1 ? 'محاولة' : 'محاولات'}، وكل محاولة أسئلة وأرقام جديدة.</p>
+      <p class="muted">الناجح بياخد شهادة مطبوعة من وزن باسمو، منسلّمو ياها بإيدو.</p><button type="button" class="btn primary" data-exam="${c.id}">ابدأ الامتحان</button></div>`;
+  }
+
+  const saved = (id) => { try { return JSON.parse(localStorage.getItem('wazn.exam.' + id) || '{}'); } catch { return {}; } };
+  function examView() {
+    const a = saved(exam.id);
+    const name = (me.courses.find((c) => c.id === exam.course) || {}).name || '';
+    return `<div class="card exam" id="exam"><div class="exam-head"><div><h2>امتحان ${esc(name)}</h2><p class="muted">جاوب على كل الأسئلة وبعدين «تسليم». الأجوبة بتنحفظ عهالجهاز لحد التسليم.</p></div><div class="timer" id="timer"></div></div>
+      <h3>القسم النظري (${exam.theory.length} سؤال، كل سؤال 3 علامات)</h3>
+      <ol class="qs">${exam.theory.map((q, i) => `<li><p>${esc(q.q)}</p>${q.a.map((t, j) => `<label class="opt"><input type="radio" name="t${i}" value="${j}" ${String((a.t || [])[i]) === String(j) ? 'checked' : ''} /> <span>${esc(t)}</span></label>`).join('')}</li>`).join('')}</ol>
+      <h3>القسم العملي (${exam.practical.length} مهام، كل مهمة 8 علامات)</h3>
+      <p class="muted">افتح نسخة التدريب واعمل كل مهمة متل ما هي، وبعدين اكتب الرقم اللي طلعلك بالبرنامج.</p>
+      <div class="row" style="margin-bottom:8px"><button type="button" class="btn sm" id="train2">افتح نسخة التدريب</button></div>
+      <ol class="qs">${exam.practical.map((q, i) => `<li><p>${esc(q.text)}</p><label class="ans">${esc(q.unit)}: <input inputmode="decimal" name="p${i}" value="${esc((a.p || [])[i] ?? '')}" placeholder="الرقم" /></label></li>`).join('')}</ol>
+      <p class="err" id="xerr"></p>
+      <div class="row"><button type="button" class="btn primary" id="xsend">تسليم الامتحان</button><button type="button" class="btn sm" id="xback">رجوع (الوقت بيضل ماشي)</button></div></div>`;
+  }
+  function answers() {
+    const box = root.querySelector('#exam');
+    return {
+      t: exam.theory.map((_, i) => { const r = box.querySelector(`input[name="t${i}"]:checked`); return r ? Number(r.value) : null; }),
+      p: exam.practical.map((_, i) => box.querySelector(`input[name="p${i}"]`).value.trim()),
+    };
+  }
+  function resultView() {
+    const r = result;
+    return `<div class="card exam"><h2>${r.passed ? 'مبروك، نجحت' : 'ما نجحت هالمرة'}</h2>
+      <p class="big">${r.score}%</p>
+      <p class="muted">النظري: ${r.theory} من 20 · العملي: ${r.practical} من 5${r.late ? ' · خلص الوقت قبل التسليم' : ''}</p>
+      ${r.passed ? `<p>تقديرك: <b>${esc(r.grade || '')}</b> · رقم الشهادة: <span class="code" style="display:inline-block">${esc(r.cert || '')}</span></p><p class="muted">الشهادة مطبوعة باسمك، ومنسلّمك ياها بإيدك. رح نتواصل معك عالواتساب.</p>`
+        : `<p class="muted">${r.attemptsLeft > 0 ? `باقيلك ${r.attemptsLeft} ${r.attemptsLeft === 1 ? 'محاولة' : 'محاولات'}. راجع الحلقات وتمرّن بنسخة التدريب وجرّب كمان مرة.` : 'خلصت محاولاتك. فيك تطلب إعادة امتحان من «دوراتي».'}</p>`}
+      <div class="row"><button type="button" class="btn primary" id="rdone">رجوع لدوراتي</button></div></div>`;
+  }
+  function verifyCard() {
+    if (!verify) return '';
+    const v = verify;
+    return `<div class="card verify ${v.ok ? 'good' : 'bad'}"><h2>التحقق من شهادة</h2>${v.loading ? '<p class="muted">عم نتحقق…</p>' : v.ok
+      ? `<p class="ok">شهادة صحيحة صادرة عن وزن ✓</p><p><b>${esc(v.name)}</b><br>${esc(v.course)}<br>بتقدير ${esc(v.grade)} · بتاريخ ${esc(new Date(v.at).toLocaleDateString('ar-SY', { year: 'numeric', month: 'long', day: 'numeric' }))}<br><span class="code" style="display:inline-block">${esc(v.cert)}</span></p>`
+      : '<p class="err">ما لقينا شهادة بهالرقم. تأكد من الرقم، أو راسلنا عالواتساب.</p>'}
+      <button type="button" class="btn sm" id="vclose">إغلاق</button></div>`;
+  }
+  function verifyForm() {
+    return `<div class="card"><h2>تحقق من شهادة</h2><p class="muted">عندك شهادة من دورات وزن؟ اكتب رقمها (متل W1-ABC234) أو امسح الباركود اللي عليها.</p>
+      <form id="vform" class="row" style="margin-top:8px"><input name="c" dir="ltr" placeholder="W1-XXXXXX" style="flex:1;min-width:160px" required /><button class="btn">تحقق</button></form></div>`;
+  }
+  async function checkCert(code) {
+    verify = { loading: true };
+    render();
+    try { verify = await call('verify?c=' + encodeURIComponent(code)); } catch (e) { verify = { ok: false }; }
+    render();
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function render() {
     if (!cfg) return;
+    clearInterval(tick);
+    if (me && exam) {
+      root.innerHTML = examView();
+      return bindExam();
+    }
+    if (me && result) {
+      root.innerHTML = resultView();
+      root.querySelector('#rdone').onclick = () => { result = null; render(); };
+      return;
+    }
     if (!me) {
-      root.innerHTML = authCard() + intro();
+      root.innerHTML = verifyCard() + authCard() + intro() + verifyForm();
     } else {
       const has = me.courses.some((c) => c.enrolled);
       root.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">أهلين ${esc(me.name.split(' ')[0])}</h2><button class="btn sm" id="logout">خروج</button></div><p class="muted">الاسم عالشهادة: <b>${esc(me.name)}</b> · <span dir="ltr">+${esc(me.phone)}</span></p></div>`
-        + coursesCard() + ordersCard() + offersCard() + (has ? '' : intro());
+        + coursesCard() + ordersCard() + offersCard() + (has ? '' : intro()) + verifyForm();
+      root.innerHTML = verifyCard() + root.innerHTML;
     }
     bind();
   }
@@ -299,6 +374,17 @@
     const out = root.querySelector('#logout');
     if (out) out.onclick = async () => { await call('logout', {}).catch(() => {}); token = ''; localStorage.removeItem(KEY); me = null; render(); };
     root.querySelectorAll('[data-offer]').forEach((b) => (b.onclick = () => { pick = b.dataset.offer; render(); root.querySelector('#pay')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
+    root.querySelectorAll('[data-exam]').forEach((b) => (b.onclick = async () => {
+      const c = me.courses.find((x) => x.id === b.dataset.exam);
+      if (!c.exam && !confirm(`بدك تبلّش امتحان ${c.name}؟\nبتنحسب محاولة، وعندك 60 دقيقة من هلق. خلّي نسخة التدريب جاهزة للقسم العملي.`)) return;
+      b.disabled = true;
+      try { exam = await call('exam/start', { course: c.id }); render(); window.scrollTo({ top: root.offsetTop - 80, behavior: 'smooth' }); }
+      catch (e) { b.disabled = false; alert(e.message); }
+    }));
+    const vf = root.querySelector('#vform');
+    if (vf) vf.onsubmit = (e) => { e.preventDefault(); checkCert(vf.elements.c.value.trim()); };
+    const vc = root.querySelector('#vclose');
+    if (vc) vc.onclick = () => { verify = null; if (/cert=/.test(location.hash)) history.replaceState(null, '', location.pathname); render(); };
     root.querySelectorAll('[data-retake]').forEach((b) => (b.onclick = () => { pick = 'retake:' + b.dataset.retake; render(); }));
     const cp = root.querySelector('#copysham');
     if (cp) cp.onclick = () => navigator.clipboard?.writeText(cfg.shamCode).then(() => { cp.textContent = 'انتسخ ✓'; }, () => {});
@@ -341,6 +427,64 @@
     };
   }
 
+  async function openTraining(btn, errEl) {
+    const w = window.open('about:blank', '_blank');
+    try {
+      const r = await call('train', {});
+      const url = `${APP}?train#t=${r.token}`;
+      if (w) w.location.href = url;
+      else location.href = url;
+    } catch (x) {
+      w?.close();
+      if (errEl) errEl.textContent = x.message;
+    }
+  }
+  function bindExam() {
+    const box = root.querySelector('#exam');
+    const keep = () => localStorage.setItem('wazn.exam.' + exam.id, JSON.stringify(answers()));
+    box.addEventListener('input', keep);
+    box.addEventListener('change', keep);
+    const timer = box.querySelector('#timer');
+    const ends = Date.parse(exam.ends);
+    let sent = false;
+    const send = async (auto) => {
+      if (sent) return;
+      const a = answers();
+      const blank = a.t.filter((x) => x === null).length + a.p.filter((x) => !x).length;
+      if (!auto && blank && !confirm(`في ${blank} ${blank === 1 ? 'سؤال' : 'أسئلة'} بلا جواب. بدك تسلّم هيك؟`)) return;
+      if (!auto && !blank && !confirm('تسليم الامتحان؟ ما فيك ترجع تعدّل بعدها.')) return;
+      sent = true;
+      const btn = box.querySelector('#xsend');
+      btn.disabled = true;
+      btn.textContent = 'عم يتصحّح…';
+      try {
+        result = await call('exam/submit', { id: exam.id, theory: a.t, practical: a.p });
+        localStorage.removeItem('wazn.exam.' + exam.id);
+        exam = null;
+        me = await call('me').catch(() => me);
+        render();
+        window.scrollTo({ top: root.offsetTop - 80, behavior: 'smooth' });
+      } catch (e) {
+        sent = false;
+        btn.disabled = false;
+        btn.textContent = 'تسليم الامتحان';
+        box.querySelector('#xerr').textContent = e.message;
+      }
+    };
+    const draw = () => {
+      const left = Math.max(0, ends - Date.now());
+      const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+      timer.textContent = `${m}:${String(sec).padStart(2, '0')}`;
+      timer.classList.toggle('low', left < 5 * 60000);
+      if (left <= 0) { clearInterval(tick); send(true); }
+    };
+    draw();
+    tick = setInterval(draw, 1000);
+    box.querySelector('#xsend').onclick = () => send(false);
+    box.querySelector('#xback').onclick = () => { keep(); exam = null; render(); };
+    box.querySelector('#train2').onclick = () => openTraining(null, box.querySelector('#xerr'));
+  }
+
   async function refresh() {
     try {
       me = token ? await call('me') : null;
@@ -360,8 +504,11 @@
       root.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p><p><a class="btn wa" href="https://wa.me/${WA}" rel="noopener">راسلنا عالواتساب</a></p></div>`;
       return;
     }
+    const hc = /[#&]cert=([A-Za-z0-9-]+)/.exec(location.hash);
+    if (hc) verify = { loading: true };
     await refresh();
+    if (hc) checkCert(hc[1]);
     // طلب عم يتراجع: منحدّث الحالة كل دقيقة
-    setInterval(() => { if (me && !root.querySelector('#pay') && me.orders.some((o) => o.status === 'pending')) refresh(); }, 60_000);
+    setInterval(() => { if (me && !exam && !root.querySelector('#pay') && me.orders.some((o) => o.status === 'pending')) refresh(); }, 60_000);
   })();
 })();
